@@ -20,10 +20,18 @@ export function Featured() {
   const [collabModalOpen, setCollabModalOpen] = useState(false);
   const [activeCollabProduct, setActiveCollabProduct] = useState<ProductDetail | null>(null);
   const [downloadCompanionProduct, setDownloadCompanionProduct] = useState<ProductDetail | null>(null);
+  const [julyOS, setJulyOS] = useState<"windows" | "linux">("windows");
   const [downloadToast, setDownloadToast] = useState<{
     title: string;
     message: string;
   } | null>(null);
+
+  const JULY_COMMANDS = {
+    windows:
+      "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex",
+    linux:
+      "curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash",
+  };
 
   const gravity = products.find((p) => p.id === "gravity-llm")!;
   const domcode = products.find((p) => p.id === "domcode-llm")!;
@@ -91,30 +99,53 @@ export function Featured() {
             </p>
           </Reveal>
 
-          {/* 1-Liner PowerShell Command Box */}
+          {/* 1-Liner OS-Aware Command Box */}
           <Reveal y={20} delay={0.2}>
             <div className="mt-7 max-w-xl rounded-2xl border border-cyan-500/35 bg-black/85 p-3.5 shadow-2xl backdrop-blur-md">
-              <div className="flex items-center justify-between text-[11px] text-zinc-400 mb-1.5 font-mono">
-                <span className="flex items-center gap-1.5 text-cyan-300 font-semibold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                  Instant PowerShell 1-Liner Launch
-                </span>
+              {/* OS Tabs */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 mb-2.5 text-[11px] font-mono">
+                <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setJulyOS("windows")}
+                    className={`rounded px-2.5 py-1 transition-all ${
+                      julyOS === "windows"
+                        ? "bg-cyan-500/25 text-cyan-300 font-semibold border border-cyan-400/40"
+                        : "text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    🪟 Windows (PowerShell)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setJulyOS("linux")}
+                    className={`rounded px-2.5 py-1 transition-all ${
+                      julyOS === "linux"
+                        ? "bg-cyan-500/25 text-cyan-300 font-semibold border border-cyan-400/40"
+                        : "text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    🐧 Linux &amp; Tails OS (Bash)
+                  </button>
+                </div>
                 <span className="text-[10px] text-emerald-400 font-semibold">✓ No Collaborator ID Needed</span>
               </div>
+
               <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 font-mono text-xs text-white">
                 <span className="truncate select-all text-cyan-200">
-                  irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex
+                  {JULY_COMMANDS[julyOS]}
                 </span>
                 <button
                   type="button"
                   onClick={() => {
                     if (typeof navigator !== "undefined" && navigator.clipboard) {
-                      navigator.clipboard.writeText(
-                        "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex"
-                      );
+                      navigator.clipboard.writeText(JULY_COMMANDS[julyOS]);
                       setDownloadToast({
-                        title: "Command Copied to Clipboard!",
-                        message: "Paste into Windows PowerShell (Win + X) to launch July LLM.",
+                        title: `${julyOS === "linux" ? "Linux" : "PowerShell"} Command Copied!`,
+                        message:
+                          julyOS === "linux"
+                            ? "Paste into Linux / Tails OS terminal to launch July LLM."
+                            : "Paste into Windows PowerShell (Win + X) to launch July LLM.",
                       });
                       setTimeout(() => setDownloadToast(null), 3500);
                     }
@@ -133,12 +164,13 @@ export function Featured() {
                 type="button"
                 onClick={() => {
                   if (typeof navigator !== "undefined" && navigator.clipboard) {
-                    navigator.clipboard.writeText(
-                      "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex"
-                    );
+                    navigator.clipboard.writeText(JULY_COMMANDS[julyOS]);
                     setDownloadToast({
                       title: "1-Liner Copied!",
-                      message: "Open PowerShell (Win + X) and press Ctrl + V to run.",
+                      message:
+                        julyOS === "linux"
+                          ? "Open Terminal (Ctrl + Alt + T) and press Ctrl + Shift + V to run."
+                          : "Open PowerShell (Win + X) and press Ctrl + V to run.",
                     });
                     setTimeout(() => setDownloadToast(null), 3500);
                   }
@@ -150,7 +182,7 @@ export function Featured() {
                   boxShadow: `0 0 25px -4px ${july.accent}80`,
                 }}
               >
-                <span>Copy PowerShell Command</span>
+                <span>Copy {julyOS === "linux" ? "Linux" : "PowerShell"} Command</span>
                 <ArrowUpRight className="h-4 w-4" />
               </button>
               <MagneticButton
@@ -172,10 +204,10 @@ export function Featured() {
           {/* Quick Start pill instructions */}
           <Reveal y={18} delay={0.28}>
             <div className="mt-7 inline-flex flex-wrap items-center gap-2 rounded-xl border border-cyan-400/25 bg-cyan-950/20 px-3.5 py-2 text-xs text-cyan-200/90 backdrop-blur-sm">
-              <span className="font-semibold text-cyan-300">Quick Start:</span>
-              <span>1. Open PowerShell</span>
+              <span className="font-semibold text-cyan-300">Quick Start ({julyOS === "linux" ? "Linux" : "Windows"}):</span>
+              <span>{julyOS === "linux" ? "1. Open Terminal" : "1. Open PowerShell"}</span>
               <span className="text-white/30">→</span>
-              <span>2. Paste Command</span>
+              <span>{julyOS === "linux" ? "2. Paste curl Command" : "2. Paste irm Command"}</span>
               <span className="text-white/30">→</span>
               <span className="font-mono font-semibold text-white">3. Multi-Model AI in RAM</span>
             </div>
@@ -183,7 +215,7 @@ export function Featured() {
 
           <Reveal y={18} delay={0.32}>
             <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.25em] text-white/35">
-              July LLM + Gravity LLM · Auto-Router · Ephemeral RAM Privacy · Zero Setup
+              Windows PowerShell &amp; Linux (Tails OS Ready) · Multi-Model Auto-Router · Ephemeral RAM Privacy
             </p>
           </Reveal>
         </div>

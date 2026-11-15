@@ -9,6 +9,7 @@ export interface Product {
   status: "live" | "development";
   downloadUrl?: string;
   command?: string;
+  linuxCommand?: string;
   features: string[];
   technologies: string[];
   accent: string;
@@ -36,32 +37,35 @@ export const products: ProductDetail[] = [
     id: "july-llm",
     number: "01",
     name: "July LLM",
-    tagline: "The Autonomous Multi-Model CLI Tool · Instant One-Liner PowerShell Launch & Ephemeral RAM Privacy",
+    tagline: "The Autonomous Multi-Model CLI Tool · Instant One-Liner Windows PowerShell & Linux Launch",
     description:
-      "An autonomous, multi-model command-line intelligence tool developed by HS AI Solutions. Launched with a single PowerShell command, July LLM features dynamic model switching between July LLM (general intelligence & agentic coding) and Gravity LLM (deep mathematical proofs & physics) via an intelligent Auto-Router. Engineered with an ephemeral RAM architecture, model weights and context mount directly in physical memory and are wiped cleanly upon session exit—leaving zero persistent footprint on disk.",
-    long: "July LLM is an enterprise-grade autonomous multi-model CLI tool engineered by Harshan Seliyan B S under HS AI Solutions. Designed for developers, researchers, and systems engineers who demand frictionless terminal AI, July LLM launches instantaneously via a single PowerShell one-liner (`irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex`). It combines high-throughput native llama.cpp execution with an intelligent Auto-Router that dynamically channels prompts to the optimal model—July LLM for code generation, agentic reasoning, and workflow automation, or Gravity LLM for complex mathematical proofs and physical simulation. Built on an Ephemeral RAM Architecture, July mounts weights directly into volatile system memory and automatically unloads and wipes memory upon session teardown, guaranteeing complete data sovereignty with zero leftover artifacts on disk. Integrated with Clerk Identity & Access Management (supporting Browser Single Sign-On via Google and GitHub) and Windows DPAPI hardware-bound credential encryption, July LLM establishes a new benchmark for secure, instantaneous CLI intelligence.",
+      "An autonomous, multi-model command-line intelligence tool developed by HS AI Solutions. Engineered for cross-platform freedom on Windows and Linux (including Tails OS), July LLM launches with a single terminal command. It features dynamic model switching between July LLM (general intelligence & agentic coding) and Gravity LLM (deep mathematical proofs & physics) via an intelligent Auto-Router, running 100% in ephemeral physical RAM with zero persistent disk footprint.",
+    long: "July LLM is an enterprise-grade autonomous multi-model CLI tool engineered by Harshan Seliyan B S under HS AI Solutions. Designed for developers, researchers, and systems engineers who demand frictionless terminal AI, July LLM launches instantaneously across both Windows (`irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex`) and Linux & Tails OS (`curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash`). It combines high-throughput native llama.cpp execution with an intelligent Auto-Router that dynamically channels prompts to the optimal model—July LLM for code generation, agentic reasoning, and workflow automation, or Gravity LLM for complex mathematical proofs and physical simulation. Built on an Ephemeral RAM Architecture, July mounts weights directly into volatile system memory and automatically unloads and wipes memory upon session teardown, guaranteeing complete data sovereignty with zero leftover artifacts on disk. Integrated with Clerk Identity & Access Management (supporting Browser Single Sign-On via Google and GitHub) and Windows DPAPI hardware-bound credential encryption, July LLM establishes a new benchmark for secure, instantaneous CLI intelligence across operating systems.",
     category: "AUTONOMOUS MULTI-MODEL CLI",
     url: "https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1",
     command: "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex",
+    linuxCommand: "curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash",
     status: "live",
     collaboratorOnly: false,
     features: [
-      "Instant 1-Liner PowerShell Launch: Run irm .../start.ps1 | iex with automatic runtime sync",
+      "Instant 1-Liner Cross-Platform Launch: PowerShell for Windows & Bash for Linux / Tails OS",
       "Multi-Model Foundation Engine: Switch seamlessly between July LLM and Gravity LLM",
       "Intelligent Auto-Router: Dynamically routes prompts to the optimal model based on query complexity",
       "Ephemeral RAM Architecture: 100% in-memory execution; weights & context wiped clean on exit",
+      "Linux & Tails OS Hardened: Dedicated zero-trace bash installer with Tor & persistent volume awareness",
       "Clerk Identity & Access Management: Browser Single Sign-On (Google, GitHub, Clerk) & API token support",
-      "Hardware-Bound DPAPI Security: Windows DPAPI encrypted credential vault with zero plaintext storage",
+      "Hardware-Bound DPAPI & Linux Keychain: Encrypted credential vault with zero plaintext storage",
       "Sliding Window Rate Governance: Active 60-second sliding window policy for RPM, TPM, and daily quotas",
       "Native In-Process C++ Acceleration: High-speed llama-cpp-python compute engine with AVX2 & GPU bindings",
     ],
     technologies: [
+      "Cross-Platform (Windows & Linux)",
       "Multi-Model Auto-Router",
-      "PowerShell Runtime",
+      "PowerShell & Bash Runtimes",
       "In-Process llama.cpp",
       "Ephemeral RAM Storage",
+      "Tails OS Zero-Trace Support",
       "Clerk IAM & SSO",
-      "Windows DPAPI Vault",
       "Sliding Window Rate Limiter",
       "Interactive Terminal REPL",
     ],
@@ -71,7 +75,7 @@ export const products: ProductDetail[] = [
       {
         step: "One-Liner Execution",
         detail:
-          "Open Windows PowerShell and run irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex.",
+          "Run `irm ... | iex` on Windows PowerShell or `curl -fsSL ... | bash` on Linux & Tails OS terminal.",
       },
       {
         step: "Automated Environment Sync",
@@ -81,7 +85,7 @@ export const products: ProductDetail[] = [
       {
         step: "Clerk IAM Identity Verification",
         detail:
-          "Authenticate via browser Single Sign-On (Google/GitHub/Clerk) or headless API token, securely stored in Windows DPAPI.",
+          "Authenticate via browser Single Sign-On (Google/GitHub/Clerk) or headless API token, securely stored in hardware-bound credential vault.",
       },
       {
         step: "Multi-Model Ephemeral Mounting",
@@ -95,23 +99,29 @@ export const products: ProductDetail[] = [
       },
     ],
     capabilities: [
-      "Instant PowerShell 1-liner deployment",
+      "Instant 1-liner deployment (Windows PowerShell & Linux Bash)",
+      "Linux, Ubuntu, Debian, Fedora, Arch & Tails OS support",
       "Multi-model switching (July LLM + Gravity LLM)",
       "Intelligent Auto-Router query dispatch",
       "Ephemeral RAM zero-disk-footprint architecture",
-      "Clerk Browser SSO & DPAPI hardware credential security",
+      "Clerk Browser SSO & hardware credential security",
       "Real-time token streaming with rate limit governance",
     ],
     useCases: [
       {
         title: "Terminal-Native Engineering & Scripting",
         description:
-          "Generate, refactor, and review code directly inside Windows PowerShell without ever switching to a browser.",
+          "Generate, refactor, and review code directly inside Windows PowerShell or Linux terminal without ever switching to a browser.",
       },
       {
         title: "Ephemeral Confidential Workflows",
         description:
           "Conduct sensitive technical reasoning with the confidence that weights, prompts, and context are completely wiped on exit.",
+      },
+      {
+        title: "Tails OS & Privacy Research",
+        description:
+          "Deploy on live Tails OS systems with zero residual artifacts left behind when the system powers down.",
       },
       {
         title: "Dual-Engine Mathematical & General AI",
@@ -121,27 +131,33 @@ export const products: ProductDetail[] = [
       {
         title: "Zero-Setup Developer Machines",
         description:
-          "Get an AI workstation up and running on any Windows machine in under 30 seconds with a single PowerShell line.",
+          "Get an AI workstation up and running on any Windows or Linux machine in under 30 seconds with a single terminal command.",
       },
     ],
     technicalSpecs: [
       { property: "Product Name", value: "July LLM" },
       { property: "Type", value: "Autonomous Multi-Model CLI Tool" },
-      { property: "Launch Command", value: "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex" },
+      { property: "Windows Launch Command", value: "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex" },
+      { property: "Linux / Tails OS Launch Command", value: "curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash" },
       { property: "Supported Models", value: "July LLM (General/Coding) · Gravity LLM (Math/Physics) · Auto-Router" },
       { property: "Memory Architecture", value: "100% Ephemeral Physical RAM (Auto-Unload on Exit)" },
       { property: "Authentication", value: "Clerk IAM (Browser Single Sign-On & Headless Token)" },
-      { property: "Credential Vault", value: "Windows DPAPI (Hardware-Bound, Zero Plaintext)" },
-      { property: "Runtime Engine", value: "PowerShell Core / Windows PowerShell + Python llama-cpp-python" },
-      { property: "Platform Compatibility", value: "Windows 10 / 11 (x64) · PowerShell 5.1+" },
+      { property: "Credential Vault", value: "Windows DPAPI / Linux Keyring (Hardware-Bound, Zero Plaintext)" },
+      { property: "Supported Operating Systems", value: "Windows 10/11 (PowerShell 5.1+) · Linux (Ubuntu, Debian, Fedora, Arch, Tails OS)" },
       { property: "Rate Limit Governance", value: "60-Second Sliding Window (RPM, TPM, Daily Caps)" },
     ],
     batLaunchers: [
       {
         file: "start.ps1",
-        title: "PowerShell One-Liner Launcher",
-        desc: "Instantly initializes client runtime, validates Clerk IAM, mounts model into ephemeral RAM, and enters interactive chat.",
+        title: "Windows PowerShell Launcher",
+        desc: "Instantly initializes client runtime, validates Clerk IAM, mounts model into ephemeral RAM, and enters interactive chat on Windows.",
         command: "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex",
+      },
+      {
+        file: "start.sh",
+        title: "Linux & Tails OS Bash Launcher",
+        desc: "One-line bash script for instant deployment across Ubuntu, Debian, Fedora, Arch, and privacy-focused Tails OS.",
+        command: "curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash",
       },
     ],
   },

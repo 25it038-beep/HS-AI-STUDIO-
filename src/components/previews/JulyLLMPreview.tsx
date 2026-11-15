@@ -5,17 +5,25 @@ import { motion, useReducedMotion } from "framer-motion";
 import { PreviewFrame } from "@/components/previews/PreviewFrame";
 
 const accent = "#06b6d4";
-const ONE_LINER_COMMAND =
-  "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex";
+
+const COMMANDS = {
+  windows:
+    "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex",
+  linux:
+    "curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash",
+};
 
 export function JulyLLMPreview({ className = "" }: { className?: string }) {
   const reduce = useReducedMotion();
   const [copied, setCopied] = useState(false);
+  const [activeOS, setActiveOS] = useState<"windows" | "linux">("windows");
   const [activeModel, setActiveModel] = useState<"july" | "gravity" | "auto">("auto");
+
+  const currentCommand = COMMANDS[activeOS];
 
   const handleCopy = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(ONE_LINER_COMMAND);
+      navigator.clipboard.writeText(currentCommand);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     }
@@ -23,7 +31,7 @@ export function JulyLLMPreview({ className = "" }: { className?: string }) {
 
   return (
     <PreviewFrame
-      label="July LLM · Autonomous Multi-Model CLI · 1-Liner PowerShell Launch"
+      label={`July LLM · Multi-Model CLI · 1-Liner ${activeOS === "linux" ? "Linux & Tails OS" : "Windows PowerShell"} Launch`}
       accent={accent}
       className={className}
     >
@@ -34,41 +42,75 @@ export function JulyLLMPreview({ className = "" }: { className?: string }) {
           style={{ background: accent }}
         />
 
-        {/* Top Interactive Command Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/30 bg-black/85 px-3 py-2 shadow-lg backdrop-blur-md">
-          <div className="flex items-center gap-2 overflow-hidden text-[11px]">
-            <span className="shrink-0 text-cyan-400 font-bold">PS &gt;</span>
-            <span className="truncate text-white/90 select-all font-mono">
-              {ONE_LINER_COMMAND}
+        {/* OS Selector & Top Command Bar */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[10.5px]">
+            <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-black/60 p-1">
+              <button
+                type="button"
+                onClick={() => setActiveOS("windows")}
+                className={`rounded px-2.5 py-1 transition-all ${
+                  activeOS === "windows"
+                    ? "bg-cyan-500/25 text-cyan-300 font-semibold border border-cyan-400/40"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                🪟 Windows (PowerShell)
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveOS("linux")}
+                className={`rounded px-2.5 py-1 transition-all ${
+                  activeOS === "linux"
+                    ? "bg-cyan-500/25 text-cyan-300 font-semibold border border-cyan-400/40"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                🐧 Linux &amp; Tails OS (Bash)
+              </button>
+            </div>
+            <span className="hidden sm:inline font-mono text-[10px] text-emerald-400">
+              ✓ Zero Setup · Direct Terminal Execution
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-950/40 px-2.5 py-1 text-[10.5px] font-semibold text-cyan-200 transition-all hover:bg-cyan-900/60 hover:text-white"
-          >
-            {copied ? (
-              <>
-                <svg className="h-3 w-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-                </svg>
-                <span className="text-emerald-300">Copied!</span>
-              </>
-            ) : (
-              <>
-                <svg className="h-3 w-3 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                <span>Copy 1-Liner</span>
-              </>
-            )}
-          </button>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/30 bg-black/85 px-3 py-2 shadow-lg backdrop-blur-md">
+            <div className="flex items-center gap-2 overflow-hidden text-[11px]">
+              <span className="shrink-0 text-cyan-400 font-bold">
+                {activeOS === "linux" ? "$" : "PS >"}
+              </span>
+              <span className="truncate text-white/90 select-all font-mono">
+                {currentCommand}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/40 bg-cyan-950/40 px-2.5 py-1 text-[10.5px] font-semibold text-cyan-200 transition-all hover:bg-cyan-900/60 hover:text-white"
+            >
+              {copied ? (
+                <>
+                  <svg className="h-3 w-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span className="text-emerald-300">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <svg className="h-3 w-3 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Copy {activeOS === "linux" ? "Linux" : "Windows"} 1-Liner</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Terminal Screen Body */}
-        <div className="mt-3.5 space-y-2.5 overflow-hidden font-mono text-[11px] leading-relaxed">
+        <div className="mt-3 space-y-2.5 overflow-hidden font-mono text-[11px] leading-relaxed">
           {/* ASCII Banner & Header */}
-          <div className="text-cyan-400 font-bold select-none text-[9px] sm:text-[10.5px] leading-tight">
+          <div className="text-cyan-400 font-bold select-none text-[9px] sm:text-[10px] leading-tight">
             <pre className="overflow-hidden">
 {`   ██╗██╗   ██╗██╗  ██╗   ██╗   ██╗     ██╗     ███╗   ███╗
    ██║██║   ██║██║  ╚██╗ ██╔╝   ██║     ██║     ████╗ ████║
@@ -78,19 +120,27 @@ export function JulyLLMPreview({ className = "" }: { className?: string }) {
             </pre>
           </div>
 
-          <div className="border-b border-white/10 pb-2 text-[10px] text-zinc-400">
-            <span className="text-white font-semibold">HS AI SOLUTIONS</span> • JULY LLM &amp; GRAVITY MULTI-MODEL PLATFORM
+          <div className="border-b border-white/10 pb-1.5 text-[10px] text-zinc-400">
+            <span className="text-white font-semibold">HS AI SOLUTIONS</span> • JULY LLM ({activeOS.toUpperCase()}) &amp; GRAVITY RUNTIME
           </div>
 
           {/* Runtime step logs */}
           <div className="space-y-1 text-[10.5px]">
             <div className="flex items-center gap-2 text-emerald-400">
               <span>[⚡] [1/4]</span>
-              <span className="text-zinc-200">Hardware acceleration &amp; in-process llama.cpp active</span>
+              <span className="text-zinc-200">
+                {activeOS === "linux"
+                  ? "Linux hardware acceleration & in-process llama.cpp active"
+                  : "Windows hardware acceleration & in-process llama.cpp active"}
+              </span>
             </div>
             <div className="flex items-center gap-2 text-emerald-400">
               <span>[✓] [2/4]</span>
-              <span className="text-zinc-200">Clerk IAM Verified · Windows DPAPI Hardware Vault</span>
+              <span className="text-zinc-200">
+                {activeOS === "linux"
+                  ? "Clerk IAM Verified · Linux Secret Service / Keyring Vault"
+                  : "Clerk IAM Verified · Windows DPAPI Hardware Vault"}
+              </span>
             </div>
             <div className="flex items-center gap-2 text-emerald-400">
               <span>[✓] [3/4]</span>
@@ -98,12 +148,16 @@ export function JulyLLMPreview({ className = "" }: { className?: string }) {
             </div>
             <div className="flex items-center gap-2 text-cyan-300 font-semibold">
               <span>[⚡] [4/4]</span>
-              <span>Mounted into Ephemeral RAM (Zero-Disk Footprint)</span>
+              <span>
+                {activeOS === "linux"
+                  ? "Mounted into Ephemeral RAM (Tails OS Zero-Trace & Memory Safe)"
+                  : "Mounted into Ephemeral RAM (Zero-Disk Footprint)"}
+              </span>
             </div>
           </div>
 
           {/* Model Selection Tabs */}
-          <div className="mt-3 pt-2 border-t border-white/10 flex flex-wrap items-center gap-2 text-[10px]">
+          <div className="mt-2.5 pt-2 border-t border-white/10 flex flex-wrap items-center gap-2 text-[10px]">
             <span className="text-zinc-400">Active Foundation:</span>
             <button
               type="button"
@@ -141,12 +195,12 @@ export function JulyLLMPreview({ className = "" }: { className?: string }) {
           </div>
 
           {/* Interactive Chat Prompt line */}
-          <div className="mt-3 rounded-lg border border-cyan-500/20 bg-black/60 p-2.5 text-[11px]">
+          <div className="mt-2.5 rounded-lg border border-cyan-500/20 bg-black/60 p-2 text-[11px]">
             <div className="flex items-center gap-2">
               <span className="text-cyan-400 font-bold">july&gt;</span>
               <span className="text-white">
                 {activeModel === "auto"
-                  ? "Auto-routing query to optimal foundation engine..."
+                  ? `[${activeOS.toUpperCase()}] Auto-routing query to optimal foundation engine...`
                   : activeModel === "gravity"
                   ? "Evaluating tensor mathematical proof..."
                   : "Generating high-performance async architecture..."}
@@ -169,7 +223,7 @@ export function JulyLLMPreview({ className = "" }: { className?: string }) {
               style={{ background: accent, boxShadow: `0 0 6px ${accent}` }}
             />
             <span className="font-mono text-[9.5px] font-semibold text-cyan-300">
-              Multi-Model CLI · Ephemeral RAM Privacy
+              Cross-Platform CLI · Windows &amp; Linux (Tails OS Ready)
             </span>
           </motion.div>
 
@@ -180,7 +234,7 @@ export function JulyLLMPreview({ className = "" }: { className?: string }) {
             transition={{ delay: 0.3 }}
           >
             <span className="font-mono text-[9px] text-zinc-400">
-              Windows PowerShell · DPAPI Hardware Bound
+              {activeOS === "linux" ? "curl -fsSL ... | bash" : "PowerShell 1-Liner"}
             </span>
           </motion.div>
         </div>

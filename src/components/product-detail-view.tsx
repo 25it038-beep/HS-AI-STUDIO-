@@ -17,7 +17,13 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
   const [collabModalOpen, setCollabModalOpen] = useState(false);
   const [downloadCompanionOpen, setDownloadCompanionOpen] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const [selectedOS, setSelectedOS] = useState<"windows" | "linux">("windows");
   const others = products.filter((p) => p.id !== product.id);
+
+  const activeCmd =
+    selectedOS === "linux" && product.linuxCommand
+      ? product.linuxCommand
+      : product.command || "";
 
   return (
     <div className="bg-ink">
@@ -98,23 +104,57 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
               >
                 {product.command ? (
                   <div className="flex flex-col gap-4 w-full max-w-xl">
-                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-cyan-500/35 bg-black/90 p-3 shadow-xl backdrop-blur-md">
-                      <span className="truncate select-all font-mono text-xs text-cyan-200 pl-1">
-                        {product.command}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (typeof navigator !== "undefined" && navigator.clipboard) {
-                            navigator.clipboard.writeText(product.command!);
-                            setCopiedCmd(true);
-                            setTimeout(() => setCopiedCmd(false), 2500);
-                          }
-                        }}
-                        className="shrink-0 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-black transition-all hover:bg-cyan-400 active:scale-95"
-                      >
-                        {copiedCmd ? "Copied! ✓" : "Copy Command"}
-                      </button>
+                    <div className="rounded-2xl border border-cyan-500/35 bg-black/90 p-3.5 shadow-xl backdrop-blur-md">
+                      {product.linuxCommand && (
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-2.5 text-[11px] font-mono">
+                          <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] p-1">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedOS("windows")}
+                              className={`rounded px-2.5 py-1 transition-all ${
+                                selectedOS === "windows"
+                                  ? "bg-cyan-500/25 text-cyan-300 font-semibold border border-cyan-400/40"
+                                  : "text-zinc-400 hover:text-white"
+                              }`}
+                            >
+                              🪟 Windows (PowerShell)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedOS("linux")}
+                              className={`rounded px-2.5 py-1 transition-all ${
+                                selectedOS === "linux"
+                                  ? "bg-cyan-500/25 text-cyan-300 font-semibold border border-cyan-400/40"
+                                  : "text-zinc-400 hover:text-white"
+                              }`}
+                            >
+                              🐧 Linux &amp; Tails OS (Bash)
+                            </button>
+                          </div>
+                          <span className="text-[10px] text-emerald-400 font-semibold">
+                            ✓ No Collaborator ID Needed
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 font-mono text-xs text-white">
+                        <span className="truncate select-all text-cyan-200">
+                          {activeCmd}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (typeof navigator !== "undefined" && navigator.clipboard) {
+                              navigator.clipboard.writeText(activeCmd);
+                              setCopiedCmd(true);
+                              setTimeout(() => setCopiedCmd(false), 2500);
+                            }
+                          }}
+                          className="shrink-0 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-black transition-all hover:bg-cyan-400 active:scale-95"
+                        >
+                          {copiedCmd ? "Copied! ✓" : "Copy Command"}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
@@ -122,7 +162,7 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                         type="button"
                         onClick={() => {
                           if (typeof navigator !== "undefined" && navigator.clipboard) {
-                            navigator.clipboard.writeText(product.command!);
+                            navigator.clipboard.writeText(activeCmd);
                             setCopiedCmd(true);
                             setTimeout(() => setCopiedCmd(false), 2500);
                           }
@@ -134,13 +174,17 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                           boxShadow: `0 0 25px -4px ${product.accent}80`,
                         }}
                       >
-                        <span>{copiedCmd ? "Command Copied to Clipboard!" : "Copy PowerShell Command"}</span>
+                        <span>
+                          {copiedCmd
+                            ? "Command Copied to Clipboard!"
+                            : `Copy ${selectedOS === "linux" ? "Linux" : "PowerShell"} Command`}
+                        </span>
                         <ArrowUpRight className="h-4 w-4" />
                       </button>
 
                       <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-950/40 px-4 py-2.5 text-[12.5px] font-medium text-cyan-300">
                         <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                        100% Free · No Collaborator ID Needed · Zero ZIP File
+                        Windows &amp; Linux (Tails OS Ready) · Zero ZIP File
                       </span>
                     </div>
                   </div>
