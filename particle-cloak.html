@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Particle Cloak &mdash; HS AI Solutions</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04060a;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ─── STAGE CONTAINER ────────────────────────────────────────── */
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #04060a;
+    }
+
+    /* ─── UNDERNEATH: PLATE & BACKGROUND VIDEO ───────────────────── */
+    .plate {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    /* Video Background */
+    .video-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .video-backdrop video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      filter: brightness(0.78) saturate(1.4) contrast(1.15);
+      transition: opacity 1s ease;
+    }
+
+    /* Ambient cyber gradient fallback underneath video */
+    .ambient-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(56, 189, 248, 0.18) 0%, rgba(139, 92, 246, 0.12) 40%, rgba(4, 6, 10, 0.95) 85%),
+        linear-gradient(135deg, #04060a 0%, #0a0f1d 50%, #050811 100%);
+    }
+
+    /* Vignettes & atmospheric glows */
+    .vignette-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(circle at center, transparent 35%, rgba(4, 6, 10, 0.72) 85%),
+        linear-gradient(to top, rgba(4, 6, 10, 0.85) 0%, transparent 25%, transparent 75%, rgba(4, 6, 10, 0.85) 100%);
+    }
+
+    /* Revealed Center Typographic Plate */
+    .plate-content {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 2rem;
+      max-width: 1200px;
+      transform: translateY(-2%);
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.9rem;
+      margin-bottom: 1.5rem;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.15);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+      animation: pulse-glow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 16px #38bdf8; }
+    }
+
+    .eyebrow-text {
+      font-family: ui-monospace, "SF Mono", "Fira Code", monospace;
+      font-size: clamp(0.68rem, 1.2vw, 0.78rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.9);
+      font-weight: 600;
+    }
+
+    /* Headline in gradient-clipped typeface */
+    .gradient-headline {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: clamp(2.6rem, 7.5vw, 6.4rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff 0%, #38bdf8 35%, #818cf8 65%, #c084fc 85%, #f472b6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 45px rgba(56, 189, 248, 0.25));
+      margin-bottom: 1.25rem;
+    }
+
+    /* Small mono caption, centred */
+    .caption-mono {
+      font-family: ui-monospace, "SF Mono", "Fira Code", "JetBrains Mono", Consolas, monospace;
+      font-size: clamp(0.72rem, 1.5vw, 0.92rem);
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(203, 213, 225, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .caption-mono .sep {
+      color: rgba(56, 189, 248, 0.5);
+    }
+
+    /* ─── THE CLOAK: CANVAS OVER NORMAL DOM ──────────────────────── */
+    #cloakCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* ─── SLEEK INTERACTIVE HUD / DOCK ───────────────────────────── */
+    .hud-dock {
+      position: absolute;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      background: rgba(8, 12, 20, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.3s ease;
+      opacity: 0.85;
+    }
+
+    .hud-dock:hover {
+      opacity: 1;
+    }
+
+    .hud-chip {
+      font-family: ui-monospace, monospace;
+      font-size: 0.72rem;
+      color: rgba(226, 232, 240, 0.7);
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .hud-chip span.val {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .hud-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+      font-family: ui-monospace, monospace;
+      font-size: 0.7rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .hud-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Video controls indicator */
+    .video-switch-dropdown {
+      background: #090e18;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #cbd5e1;
+      font-family: ui-monospace, monospace;
+      font-size: 0.68rem;
+      padding: 0.3rem 0.5rem;
+      border-radius: 6px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .video-switch-dropdown option {
+      background: #090e18;
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 640px) {
+      .hud-dock {
+        bottom: 1rem;
+        padding: 0.4rem 0.75rem;
+        gap: 0.5rem;
+      }
+      .hud-chip.stats-chip {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="stage">
+    <!-- ─── UNDERNEATH: NORMAL DOM WITH BACKGROUND VIDEO & REVEALED CONTENT ─── -->
+    <div class="plate">
+      <!-- Background Video Layer -->
+      <div class="video-backdrop">
+        <div class="ambient-fallback"></div>
+        <video id="bgVideo" autoplay muted loop playsinline poster="public/videos/explore-poster.jpg">
+          <source src="public/videos/hero-terrain.mp4" type="video/mp4">
+          <source src="./public/videos/hero-terrain.mp4" type="video/mp4">
+          <source src="videos/hero-terrain.mp4" type="video/mp4">
+          <source src="/videos/hero-terrain.mp4" type="video/mp4">
+        </video>
+        <div class="vignette-overlay"></div>
+      </div>
+
+      <!-- Revealed Center Plate -->
+      <div class="plate-content">
+        <div class="eyebrow-badge">
+          <div class="status-dot"></div>
+          <span class="eyebrow-text">HS AI Solutions &bull; Embedded Intelligence</span>
+        </div>
+
+        <h1 class="gradient-headline">INTELLIGENCE UNVEILED</h1>
+
+        <p class="caption-mono">
+          <span>Kirin 659 Big-Cluster</span>
+          <span class="sep">&bull;</span>
+          <span>Zero-Port Gateway</span>
+          <span class="sep">&bull;</span>
+          <span>Cloth Dispersion Active</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- ─── THE CLOAK: CANVAS OVER NORMAL DOM ─── -->
+    <canvas id="cloakCanvas"></canvas>
+
+    <!-- ─── SLEEK INTERACTIVE HUD DOCK ─── -->
+    <div class="hud-dock">
+      <div class="hud-chip stats-chip">
+        <span>PARTICLES:</span> <span class="val" id="particleCount">0</span>
+      </div>
+      <div class="hud-chip">
+        <span>FPS:</span> <span class="val" id="fpsDisplay">60</span>
+      </div>
+      
+      <select id="videoSelect" class="video-switch-dropdown" title="Change Background Video">
+        <option value="public/videos/hero-terrain.mp4" selected>Terrain 3D</option>
+        <option value="public/videos/intro-hs.mp4">HS Intro</option>
+        <option value="public/videos/explore-hs.mp4">Cinematic Explore</option>
+      </select>
+
+      <button id="toggleAudioBtn" class="hud-btn" title="Toggle Video Audio">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="audioLabel">Unmute</span>
+      </button>
+
+      <button id="resetCloakBtn" class="hud-btn" title="Knit Cloak Instantly">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span>Knit</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * PARTICLE CLOAK SIMULATION
+     * Physics Specifications:
+     * - Grid step: max(9, min(w, h) / 22) px
+     * - Particle: home (hx, hy), pos (x, y), velocity (vx, vy), radius 1..2.6px
+     * - Pointer lerp: 0.16
+     * - Interaction radius R: 0.34 * min(w, h)
+     * - Repulsion: f = (1 - d/R)^2 * 3.4 away along normal
+     * - Home restoration spring: v += (home - pos) * 0.024
+     * - Cloth damping: v *= 0.86
+     * - Integration: pos += v
+     * - Fade by displacement: alpha = max(0, 0.72 - distanceFromHome / 70)
+     * - Autonomous breathing: slow Lissajous drift before pointer entry / permanent on touch
+     */
+
+    (function() {
+      const canvas = document.getElementById('cloakCanvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const countLabel = document.getElementById('particleCount');
+      const fpsDisplay = document.getElementById('fpsDisplay');
+      const videoEl = document.getElementById('bgVideo');
+      const videoSelect = document.getElementById('videoSelect');
+      const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+      const audioLabel = document.getElementById('audioLabel');
+      const resetCloakBtn = document.getElementById('resetCloakBtn');
+
+      let w = 0;
+      let h = 0;
+      let dpr = 1;
+      let particles = [];
+      let rafId = 0;
+
+      // Pointer tracking & Lissajous drift state
+      let pointerEntered = false;
+      let isTouch = false;
+      let rawPointerX = 0;
+      let rawPointerY = 0;
+      let easedX = 0;
+      let easedY = 0;
+      let startTime = performance.now();
+
+      // FPS tracking
+      let frameCount = 0;
+      let lastFpsTime = performance.now();
+
+      // Setup / Resize Canvas & Grid
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (!pointerEntered) {
+          easedX = w * 0.5;
+          easedY = h * 0.5;
+          rawPointerX = w * 0.5;
+          rawPointerY = h * 0.5;
+        }
+
+        initParticles();
+      }
+
+      function initParticles() {
+        // Grid step = max(9, min(w, h) / 22)
+        const step = Math.max(9, Math.min(w, h) / 22);
+        const cols = Math.ceil(w / step) + 1;
+        const rows = Math.ceil(h / step) + 1;
+
+        const offsetX = (w - (cols - 1) * step) * 0.5;
+        const offsetY = (h - (rows - 1) * step) * 0.5;
+
+        particles = [];
+
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < rows; r++) {
+            const px = offsetX + c * step;
+            const py = offsetY + r * step;
+            particles.push({
+              hx: px,
+              hy: py,
+              x: px,
+              y: py,
+              vx: 0,
+              vy: 0,
+              r: 1.0 + Math.random() * 1.6 // radius 1.0 to 2.6px
+            });
+          }
+        }
+
+        if (countLabel) {
+          countLabel.textContent = particles.length.toLocaleString();
+        }
+      }
+
+      // Physics integration and rendering loop
+      function step(now) {
+        const elapsed = (now - startTime) * 0.001;
+
+        // FPS calculation
+        frameCount++;
+        if (now - lastFpsTime >= 500) {
+          const fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+          if (fpsDisplay) fpsDisplay.textContent = fps;
+          frameCount = 0;
+          lastFpsTime = now;
+        }
+
+        // Lissajous curve parameters for autonomous breathing
+        // Frequencies 0.65 and 0.95 create a hypnotic figure-eight drift
+        const lissX = w * 0.5 + Math.sin(elapsed * 0.65) * (w * 0.28);
+        const lissY = h * 0.5 + Math.sin(elapsed * 0.95 + 0.78) * (h * 0.22);
+
+        // Determine target position:
+        // "Before the pointer has entered, drift it on a slow Lissajous so the cloak breathes on its own; on touch keep that drift permanently."
+        let targetX, targetY;
+        if (isTouch) {
+          // On touch keep drift permanently while anchoring around touch coordinates
+          const anchorX = rawPointerX || w * 0.5;
+          const anchorY = rawPointerY || h * 0.5;
+          const driftRadiusX = Math.min(w * 0.22, 100);
+          const driftRadiusY = Math.min(h * 0.18, 80);
+          targetX = anchorX + Math.sin(elapsed * 0.65) * driftRadiusX;
+          targetY = anchorY + Math.sin(elapsed * 0.95 + 0.78) * driftRadiusY;
+        } else if (!pointerEntered) {
+          targetX = lissX;
+          targetY = lissY;
+        } else {
+          targetX = rawPointerX;
+          targetY = rawPointerY;
+        }
+
+        // Lerp the pointer at 0.16
+        easedX += (targetX - easedX) * 0.16;
+        easedY += (targetY - easedY) * 0.16;
+
+        // Interaction radius R = 0.34 * min(w, h)
+        const minDim = Math.min(w, h);
+        const R = 0.34 * minDim;
+
+        // Clear canvas with full transparency so normal DOM and video show through
+        ctx.clearRect(0, 0, w, h);
+
+        // Cloth simulation step
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          // d = distance from eased pointer
+          const dx = p.x - easedX;
+          const dy = p.y - easedY;
+          const d = Math.hypot(dx, dy);
+
+          // if d < R: f = (1 - d/R)^2 * 3.4
+          // push particle directly away from pointer by f along its own normal
+          if (d < R) {
+            const f = Math.pow(1 - d / R, 2) * 3.4;
+            let nx = 0;
+            let ny = -1;
+            if (d > 0.0001) {
+              nx = dx / d;
+              ny = dy / d;
+            } else {
+              const ang = Math.random() * Math.PI * 2;
+              nx = Math.cos(ang);
+              ny = Math.sin(ang);
+            }
+            p.vx += nx * f;
+            p.vy += ny * f;
+          }
+
+          // always pull it home: v += (home - pos) * 0.024
+          p.vx += (p.hx - p.x) * 0.024;
+          p.vy += (p.hy - p.y) * 0.024;
+
+          // damp: v *= 0.86
+          p.vx *= 0.86;
+          p.vy *= 0.86;
+
+          // integrate: pos += v
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // FADE BY DISPLACEMENT: alpha = max(0, 0.72 - distanceFromHome / 70)
+          const distHome = Math.hypot(p.x - p.hx, p.y - p.hy);
+          const alpha = Math.max(0, 0.72 - distHome / 70);
+
+          if (alpha > 0.003) {
+            ctx.fillStyle = "rgba(224, 238, 255, " + alpha.toFixed(4) + ")";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        rafId = requestAnimationFrame(step);
+      }
+
+      // Event Listeners: Pointer & Touch
+      function onPointerMove(e) {
+        if (e.pointerType === 'touch') {
+          isTouch = true;
+        }
+        pointerEntered = true;
+        rawPointerX = e.clientX;
+        rawPointerY = e.clientY;
+      }
+
+      function onPointerEnter(e) {
+        pointerEntered = true;
+        rawPointerX = e.clientX;
+        rawPointerY = e.clientY;
+      }
+
+      function onPointerLeave() {
+        pointerEntered = false;
+      }
+
+      function onTouchStart(e) {
+        isTouch = true;
+        pointerEntered = true;
+        if (e.touches && e.touches[0]) {
+          rawPointerX = e.touches[0].clientX;
+          rawPointerY = e.touches[0].clientY;
+        }
+      }
+
+      function onTouchMove(e) {
+        isTouch = true;
+        pointerEntered = true;
+        if (e.touches && e.touches[0]) {
+          rawPointerX = e.touches[0].clientX;
+          rawPointerY = e.touches[0].clientY;
+        }
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerenter', onPointerEnter, { passive: true });
+      window.addEventListener('pointerleave', onPointerLeave, { passive: true });
+      window.addEventListener('touchstart', onTouchStart, { passive: true });
+      window.addEventListener('touchmove', onTouchMove, { passive: true });
+
+      // HUD Actions: Video Switcher
+      if (videoSelect && videoEl) {
+        videoSelect.addEventListener('change', function(e) {
+          const chosen = e.target.value;
+          videoEl.src = chosen;
+          videoEl.play().catch(function() {});
+        });
+      }
+
+      // Audio Toggle
+      if (toggleAudioBtn && videoEl) {
+        toggleAudioBtn.addEventListener('click', function() {
+          videoEl.muted = !videoEl.muted;
+          if (videoEl.muted) {
+            audioLabel.textContent = 'Unmute';
+            toggleAudioBtn.style.color = '#f1f5f9';
+          } else {
+            audioLabel.textContent = 'Muted';
+            toggleAudioBtn.style.color = '#38bdf8';
+            videoEl.play().catch(function() {});
+          }
+        });
+      }
+
+      // Reset Cloak (Knits it immediately)
+      if (resetCloakBtn) {
+        resetCloakBtn.addEventListener('click', function() {
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x = p.hx;
+            p.y = p.hy;
+            p.vx = 0;
+            p.vy = 0;
+          }
+        });
+      }
+
+      // Fallback video autoplay unblocker
+      document.body.addEventListener('click', function() {
+        if (videoEl && videoEl.paused) {
+          videoEl.play().catch(function() {});
+        }
+      }, { once: true });
+
+      // Start Simulation
+      resize();
+      rafId = requestAnimationFrame(step);
+    })();
+  </script>
+</body>
+</html>
