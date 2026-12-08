@@ -62,7 +62,7 @@ export function FinalCta() {
         >
           Nine applications. Nine different problems. Engineered by{" "}
           <a
-            href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/"
+            href="https://hs-prot-ho2y.vercel.app/#contact"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-white hover:text-emerald-300 underline decoration-white/30 underline-offset-4 transition-colors"
@@ -91,7 +91,7 @@ export function FinalCta() {
             <ArrowUpRight className="h-4 w-4" />
           </MagneticButton>
           <MagneticButton
-            href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/"
+            href="https://hs-prot-ho2y.vercel.app/#contact"
             external={true}
             variant="ghost"
             lg

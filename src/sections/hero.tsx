@@ -118,7 +118,7 @@ export function Hero() {
         >
           A growing collection of intelligent applications engineered by{" "}
           <a
-            href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/"
+            href="https://hs-prot-ho2y.vercel.app/#contact"
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-white transition-colors hover:text-emerald-300 underline decoration-white/30 underline-offset-4"
@@ -141,7 +141,7 @@ export function Hero() {
             Explore My AI Products
           </MagneticButton>
           <MagneticButton
-            href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/"
+            href="https://hs-prot-ho2y.vercel.app/#contact"
             external={true}
             variant="ghost"
             lg

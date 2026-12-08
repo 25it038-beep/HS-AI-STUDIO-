@@ -204,7 +204,7 @@ export function ContributorFloatingBadge() {
                   <p className="mt-2 text-[13.5px] leading-relaxed text-muted-dark">
                     We&apos;re looking for developers, AI researchers, designers, and open-source contributors to build next-generation multimodal models and tools. Submitting this directly messages{" "}
                     <a
-                      href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/"
+                      href="https://hs-prot-ho2y.vercel.app/#contact"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-cyan-300 font-medium underline underline-offset-4 hover:text-white transition-colors"

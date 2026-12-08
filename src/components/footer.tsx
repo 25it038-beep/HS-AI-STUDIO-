@@ -78,7 +78,7 @@ export function Footer() {
                 <li>
                   <a
                     className="inline-flex items-center gap-1.5 font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
-                    href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/"
+                    href="https://hs-prot-ho2y.vercel.app/#contact"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -117,8 +117,8 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/8 pt-6 text-xs text-white/35 sm:flex-row">
-          <p>© {new Date().getFullYear()} HS AI Solutions · <a href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> — Independent AI product studio.</p>
-          <p className="font-mono">Engineered by <a href="https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> · shipped publicly</p>
+          <p>© {new Date().getFullYear()} HS AI Solutions · <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> — Independent AI product studio.</p>
+          <p className="font-mono">Engineered by <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> · shipped publicly</p>
         </div>
       </div>
     </footer>

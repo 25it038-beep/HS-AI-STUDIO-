@@ -7,8 +7,7 @@ import { ArrowUpRight } from "@/components/ui/icons";
 import { triggerFullscreenExploreVideo } from "@/components/fullscreen-explore-video";
 import { NotificationBell } from "@/components/notification-bell";
 
-const PORTFOLIO_URL =
-  "https://hs-prot-z1ti-qtj2izn1p-harshanseliyan28-1638s-projects.vercel.app/";
+const PORTFOLIO_URL = "https://hs-prot-ho2y.vercel.app/#contact";
 
 const LINKS = [
   { href: "/#home", label: "Home" },
