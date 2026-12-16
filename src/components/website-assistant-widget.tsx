@@ -148,12 +148,17 @@ export function WebsiteAssistantWidget() {
     let isCancelled = false;
 
     async function autoLoadModel() {
-      if (typeof window === "undefined" || !(navigator as any).gpu) {
+      const gpu = typeof window !== "undefined" ? (navigator as Navigator & { gpu?: { requestAdapter: () => Promise<unknown | null> } }).gpu : undefined;
+      if (!gpu || typeof gpu.requestAdapter !== "function") {
         return;
       }
-      setWebGPUSupported(true);
 
       try {
+        const adapter = await gpu.requestAdapter();
+        if (!adapter || isCancelled) {
+          return;
+        }
+        setWebGPUSupported(true);
         setClientLLMLoading(true);
         setEngineInitProgress("Initializing local WebGPU engine...");
 
@@ -186,9 +191,9 @@ export function WebsiteAssistantWidget() {
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           },
         ]);
-      } catch (err) {
-        console.warn("WebGPU in-browser LLM background load skipped, using server engine:", err);
+      } catch {
         if (!isCancelled) {
+          setWebGPUSupported(false);
           setClientLLMLoading(false);
           setEngineInitProgress("");
         }
