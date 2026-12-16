@@ -25,6 +25,7 @@ export function GameShell() {
     restartLevel,
     nextLevel,
     returnToMenu,
+    retryRendering,
     updateAudio,
     updateGraphics,
   } = useGameState();
@@ -36,7 +37,8 @@ export function GameShell() {
   if (!webglSupported) {
     return (
       <div className="neuro-maze-root flex items-center justify-center p-6">
-        <div className="neuro-glass max-w-md rounded-2xl p-8 text-center">
+        <div className="neuro-grid-bg pointer-events-none fixed inset-0 opacity-50" />
+        <div className="neuro-glass relative z-10 max-w-md rounded-2xl p-8 text-center">
           <div className="font-mono text-xs uppercase tracking-[0.24em] text-rose-400">
             WebGL Unavailable
           </div>
@@ -45,7 +47,7 @@ export function GameShell() {
           </h1>
           <p className="mt-3 text-sm text-slate-300">
             NEURO: CYBER MAZE requires WebGL support to render the 3D maze
-            environment. Please enable hardware acceleration in your browser or
+            environment. Please enable hardware acceleration in Chrome/Edge or
             try a WebGL-enabled device.
           </p>
           <button
@@ -69,30 +71,56 @@ export function GameShell() {
         aria-label="NEURO: CYBER MAZE 3D Viewport"
       />
 
-      {/* WebGL Context Lost Notice */}
+      {/* WebGL Context Lost Recovery UI */}
       {contextLost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6 backdrop-blur-md">
-          <div className="neuro-glass max-w-md rounded-2xl p-6 text-center">
-            <h2 className="font-display text-xl font-bold text-amber-300">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-6 backdrop-blur-md">
+          <div className="neuro-grid-bg pointer-events-none fixed inset-0 opacity-50" />
+          <div className="neuro-glass relative z-10 w-full max-w-md rounded-2xl border border-amber-400/40 p-7 text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300">
+              <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
+              WebGL Recovery Active
+            </div>
+
+            <h2 className="mt-3 font-display text-2xl font-bold text-white">
               GPU Context Interrupted
             </h2>
-            <p className="mt-2 text-xs text-slate-300">
-              Your graphics driver reset the WebGL context. Restoring rendering
-              pipeline automatically...
+
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              Your graphics driver reset the WebGL context. The simulation is
+              safely paused and attempting automatic recovery without losing your
+              progress ({telemetry.levelConfig.code} · {telemetry.score} pts ·{" "}
+              {telemetry.health} HP preserved).
             </p>
-            <button
-              type="button"
-              onClick={handleExitToDashboard}
-              className="mt-4 rounded-lg border border-white/15 px-4 py-2 text-xs font-mono text-white/85"
-            >
-              Return to Dashboard
-            </button>
+
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => retryRendering(false)}
+                className="rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 py-2.5 text-sm font-bold text-slate-950 transition hover:brightness-110"
+              >
+                Retry Rendering
+              </button>
+              <button
+                type="button"
+                onClick={() => retryRendering(true)}
+                className="rounded-xl border border-cyan-400/35 bg-cyan-500/10 py-2.5 text-xs font-mono font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
+              >
+                Recover in Safe Mode (Low Quality)
+              </button>
+              <button
+                type="button"
+                onClick={handleExitToDashboard}
+                className="rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-mono text-white/80 transition hover:bg-white/10"
+              >
+                Return to HS AI Dashboard
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Main Menu */}
-      {telemetry.phase === "menu" && (
+      {!contextLost && telemetry.phase === "menu" && (
         <MainMenu
           saveData={saveData}
           onStartLevel={startMission}
@@ -103,7 +131,7 @@ export function GameShell() {
       )}
 
       {/* Active Gameplay HUD */}
-      {telemetry.phase === "playing" && (
+      {!contextLost && telemetry.phase === "playing" && (
         <GameHUD
           telemetry={telemetry}
           minimap={minimap}
@@ -114,7 +142,7 @@ export function GameShell() {
       )}
 
       {/* Pause Overlay */}
-      {telemetry.phase === "paused" && (
+      {!contextLost && telemetry.phase === "paused" && (
         <PauseMenu
           saveData={saveData}
           onResume={resumeGame}
@@ -127,15 +155,16 @@ export function GameShell() {
       )}
 
       {/* Victory / Game Over Screen */}
-      {(telemetry.phase === "victory" || telemetry.phase === "gameover") && (
-        <MissionScreen
-          telemetry={telemetry}
-          onNextLevel={nextLevel}
-          onReplay={restartLevel}
-          onMainMenu={returnToMenu}
-          onExitToDashboard={handleExitToDashboard}
-        />
-      )}
+      {!contextLost &&
+        (telemetry.phase === "victory" || telemetry.phase === "gameover") && (
+          <MissionScreen
+            telemetry={telemetry}
+            onNextLevel={nextLevel}
+            onReplay={restartLevel}
+            onMainMenu={returnToMenu}
+            onExitToDashboard={handleExitToDashboard}
+          />
+        )}
     </div>
   );
 }

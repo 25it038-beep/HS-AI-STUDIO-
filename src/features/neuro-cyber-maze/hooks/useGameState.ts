@@ -18,14 +18,19 @@ import { GameEngine, MinimapSnapshot } from "../engine/GameEngine";
 
 export function isWebGLAvailable(): boolean {
   if (typeof window === "undefined") return true;
+  let canvas: HTMLCanvasElement | null = document.createElement("canvas");
   try {
-    const canvas = document.createElement("canvas");
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext("webgl2") || canvas.getContext("webgl"))
-    );
+    const gl =
+      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
+      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false });
+    if (!gl) return false;
+    const loseExt = gl.getExtension("WEBGL_lose_context");
+    if (loseExt) loseExt.loseContext();
+    return true;
   } catch {
     return false;
+  } finally {
+    canvas = null;
   }
 }
 
@@ -98,7 +103,12 @@ export function useGameState() {
             setSaveData(loadSaveData());
           }
         },
-        onContextIssue: (lost) => setContextLost(lost),
+        onContextIssue: (lost, autoDowngraded) => {
+          setContextLost(lost);
+          if (autoDowngraded) {
+            setSaveData(updateGraphicsSettings(autoDowngraded, false));
+          }
+        },
       }
     );
 
@@ -110,21 +120,18 @@ export function useGameState() {
     };
   }, [webglSupported]);
 
-  const startMission = useCallback(
-    (levelIndex: number) => {
-      const currentSave = loadSaveData();
-      if (!currentSave.tutorialSeen) {
-        setShowTutorialPrompt(true);
-        markTutorialSeen();
-        setSaveData(loadSaveData());
-      }
-      engineRef.current?.startMission(
-        levelIndex,
-        currentSave.graphics.mouseSensitivity
-      );
-    },
-    []
-  );
+  const startMission = useCallback((levelIndex: number) => {
+    const currentSave = loadSaveData();
+    if (!currentSave.tutorialSeen) {
+      setShowTutorialPrompt(true);
+      markTutorialSeen();
+      setSaveData(loadSaveData());
+    }
+    engineRef.current?.startMission(
+      levelIndex,
+      currentSave.graphics.mouseSensitivity
+    );
+  }, []);
 
   const dismissTutorial = useCallback(() => {
     setShowTutorialPrompt(false);
@@ -160,6 +167,10 @@ export function useGameState() {
     engineRef.current?.returnToMenu();
   }, []);
 
+  const retryRendering = useCallback((safeLowMode = false) => {
+    engineRef.current?.retryRendering(safeLowMode);
+  }, []);
+
   const handleUpdateAudio = useCallback((audio: AudioSettings) => {
     const updated = updateAudioSettings(audio);
     setSaveData(updated);
@@ -167,7 +178,7 @@ export function useGameState() {
   }, []);
 
   const handleUpdateGraphics = useCallback((graphics: GraphicsSettings) => {
-    const updated = updateGraphicsSettings(graphics);
+    const updated = updateGraphicsSettings(graphics, true);
     setSaveData(updated);
     engineRef.current?.updateGraphicsSettings(graphics);
   }, []);
@@ -187,6 +198,7 @@ export function useGameState() {
     restartLevel,
     nextLevel,
     returnToMenu,
+    retryRendering,
     updateAudio: handleUpdateAudio,
     updateGraphics: handleUpdateGraphics,
   };

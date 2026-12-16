@@ -17,8 +17,9 @@ export interface DroneRuntime {
   id: string;
   mesh: THREE.Group;
   eyeMat: THREE.MeshBasicMaterial;
+  ringMat: THREE.MeshBasicMaterial;
   ringMesh: THREE.Mesh;
-  light: THREE.PointLight;
+  haloMat: THREE.MeshBasicMaterial;
   position: THREE.Vector3;
   waypoints: THREE.Vector3[];
   currentWaypoint: number;
@@ -32,7 +33,6 @@ export class EnemyAI {
   private drones: DroneRuntime[] = [];
   private sharedGeo: THREE.BufferGeometry[] = [];
   private sharedMat: THREE.Material[] = [];
-  private maze: MazeData;
   private config: LevelConfig;
   private parentGroup: THREE.Group;
   private contactCooldown = 0;
@@ -42,36 +42,97 @@ export class EnemyAI {
     maze: MazeData,
     config: LevelConfig
   ) {
-    this.maze = maze;
     this.config = config;
     this.parentGroup = new THREE.Group();
     scene.add(this.parentGroup);
     this.spawnDrones(maze.drones);
   }
 
-  private spawnDrones(spawns: DroneSpawn[]): void {
+  private createSharedAssets(): {
+    bodyGeo: THREE.BufferGeometry;
+    ringGeo: THREE.BufferGeometry;
+    wingGeo: THREE.BufferGeometry;
+    eyeGeo: THREE.BufferGeometry;
+    haloGeo: THREE.BufferGeometry;
+    bodyMat: THREE.MeshStandardMaterial;
+    wingMat: THREE.MeshStandardMaterial;
+  } {
     const bodyGeo = new THREE.OctahedronGeometry(0.46, 1);
-    const ringGeo = new THREE.TorusGeometry(0.7, 0.045, 8, 28);
+    const ringGeo = new THREE.TorusGeometry(0.7, 0.045, 8, 24);
     const wingGeo = new THREE.BoxGeometry(1.15, 0.08, 0.24);
-    const eyeGeo = new THREE.SphereGeometry(0.16, 12, 12);
+    const eyeGeo = new THREE.SphereGeometry(0.16, 10, 10);
+    const haloGeo = new THREE.RingGeometry(0.45, 0.85, 20);
 
     const bodyMat = new THREE.MeshStandardMaterial({
       color: 0x161a28,
-      metalness: 0.85,
-      roughness: 0.25,
+      metalness: 0.82,
+      roughness: 0.28,
       emissive: 0x0d111d,
     });
     const wingMat = new THREE.MeshStandardMaterial({
       color: 0x22293e,
-      metalness: 0.9,
-      roughness: 0.2,
-    });
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
+      metalness: 0.85,
+      roughness: 0.25,
     });
 
-    this.sharedGeo.push(bodyGeo, ringGeo, wingGeo, eyeGeo);
-    this.sharedMat.push(bodyMat, wingMat, ringMat);
+    this.sharedGeo.push(bodyGeo, ringGeo, wingGeo, eyeGeo, haloGeo);
+    this.sharedMat.push(bodyMat, wingMat);
+
+    return { bodyGeo, ringGeo, wingGeo, eyeGeo, haloGeo, bodyMat, wingMat };
+  }
+
+  private buildDroneMesh(
+    assets: ReturnType<EnemyAI["createSharedAssets"]>,
+    pos: THREE.Vector3,
+    state: DroneState
+  ): {
+    group: THREE.Group;
+    eyeMat: THREE.MeshBasicMaterial;
+    ringMat: THREE.MeshBasicMaterial;
+    ringMesh: THREE.Mesh;
+    haloMat: THREE.MeshBasicMaterial;
+  } {
+    const group = new THREE.Group();
+    const body = new THREE.Mesh(assets.bodyGeo, assets.bodyMat);
+    const wing = new THREE.Mesh(assets.wingGeo, assets.wingMat);
+
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: state === "chase" ? 0xff2a55 : 0xf43f5e,
+    });
+    const ring = new THREE.Mesh(assets.ringGeo, ringMat);
+    ring.rotation.x = Math.PI * 0.5;
+
+    const initialColor =
+      state === "chase" ? 0xff2a55 : state === "return" ? 0xf59e0b : 0x22d3ee;
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: initialColor });
+    const eye = new THREE.Mesh(assets.eyeGeo, eyeMat);
+    eye.position.set(0, 0, 0.4);
+
+    // Lightweight additive ground/hover halo replacing expensive dynamic PointLight
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: initialColor,
+      transparent: true,
+      opacity: 0.24,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const halo = new THREE.Mesh(assets.haloGeo, haloMat);
+    halo.rotation.x = -Math.PI * 0.5;
+    halo.position.y = -1.48;
+
+    this.sharedMat.push(ringMat, eyeMat, haloMat);
+
+    group.add(body, wing, ring, eye, halo);
+    group.position.copy(pos);
+    this.parentGroup.add(group);
+
+    return { group, eyeMat, ringMat, ringMesh: ring, haloMat };
+  }
+
+  private spawnDrones(spawns: DroneSpawn[]): void {
+    const assets = this.createSharedAssets();
 
     spawns.forEach((spawn, idx) => {
       const worldWaypoints = spawn.waypoints.map((wp) => {
@@ -79,31 +140,16 @@ export class EnemyAI {
         return new THREE.Vector3(w.x, 1.55, w.z);
       });
 
-      const group = new THREE.Group();
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      const wing = new THREE.Mesh(wingGeo, wingMat);
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.rotation.x = Math.PI * 0.5;
-
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      this.sharedMat.push(eyeMat);
-      const eye = new THREE.Mesh(eyeGeo, eyeMat);
-      eye.position.set(0, 0, 0.4);
-
-      const light = new THREE.PointLight(0xf43f5e, 1.8, 7.5, 1.8);
-      light.position.set(0, 0.2, 0.2);
-
-      group.add(body, wing, ring, eye, light);
       const startPos = worldWaypoints[0].clone();
-      group.position.copy(startPos);
-      this.parentGroup.add(group);
+      const built = this.buildDroneMesh(assets, startPos, "patrol");
 
       this.drones.push({
         id: spawn.id,
-        mesh: group,
-        eyeMat,
-        ringMesh: ring,
-        light,
+        mesh: built.group,
+        eyeMat: built.eyeMat,
+        ringMat: built.ringMat,
+        ringMesh: built.ringMesh,
+        haloMat: built.haloMat,
         position: startPos,
         waypoints: worldWaypoints,
         currentWaypoint: worldWaypoints.length > 1 ? 1 : 0,
@@ -113,6 +159,25 @@ export class EnemyAI {
         hoverSeed: idx * 1.7,
       });
     });
+  }
+
+  /**
+   * Rebuilds drone meshes onto a restored/recreated scene while preserving all live patrol/chase state.
+   */
+  public rebuildMeshes(scene: THREE.Scene): void {
+    this.disposeVisualResources();
+    this.parentGroup = new THREE.Group();
+    scene.add(this.parentGroup);
+
+    const assets = this.createSharedAssets();
+    for (const drone of this.drones) {
+      const built = this.buildDroneMesh(assets, drone.position, drone.state);
+      drone.mesh = built.group;
+      drone.eyeMat = built.eyeMat;
+      drone.ringMat = built.ringMat;
+      drone.ringMesh = built.ringMesh;
+      drone.haloMat = built.haloMat;
+    }
   }
 
   /**
@@ -223,13 +288,15 @@ export class EnemyAI {
         drone.lostSightTimer = 0;
       } else if (drone.state === "chase") {
         drone.lostSightTimer += dt;
-        if (drone.lostSightTimer > 4.2 || distToPlayer > this.config.droneDetectionRange * 1.45) {
+        if (
+          drone.lostSightTimer > 4.2 ||
+          distToPlayer > this.config.droneDetectionRange * 1.45
+        ) {
           drone.state = "return";
           drone.lastKnownPlayerPos = null;
         }
       }
 
-      // Movement target & speed
       let targetPoint: THREE.Vector3;
       let moveSpeed = this.config.droneSpeed;
 
@@ -249,11 +316,15 @@ export class EnemyAI {
               collision
             );
         drone.eyeMat.color.setHex(0xff2a55);
-        drone.light.color.setHex(0xff2a55);
-        drone.light.intensity = 2.8;
+        drone.ringMat.color.setHex(0xff2a55);
+        drone.haloMat.color.setHex(0xff2a55);
+        drone.haloMat.opacity = 0.36;
       } else if (drone.state === "return") {
         const home = drone.waypoints[drone.currentWaypoint];
-        const distHome = Math.hypot(home.x - drone.position.x, home.z - drone.position.z);
+        const distHome = Math.hypot(
+          home.x - drone.position.x,
+          home.z - drone.position.z
+        );
         if (distHome < 0.45) {
           drone.state = "patrol";
         }
@@ -265,8 +336,9 @@ export class EnemyAI {
           collision
         );
         drone.eyeMat.color.setHex(0xf59e0b);
-        drone.light.color.setHex(0xf59e0b);
-        drone.light.intensity = 1.9;
+        drone.ringMat.color.setHex(0xf59e0b);
+        drone.haloMat.color.setHex(0xf59e0b);
+        drone.haloMat.opacity = 0.25;
       } else {
         targetPoint = drone.waypoints[drone.currentWaypoint];
         const distWp = Math.hypot(
@@ -274,12 +346,14 @@ export class EnemyAI {
           targetPoint.z - drone.position.z
         );
         if (distWp < 0.35 && drone.waypoints.length > 1) {
-          drone.currentWaypoint = (drone.currentWaypoint + 1) % drone.waypoints.length;
+          drone.currentWaypoint =
+            (drone.currentWaypoint + 1) % drone.waypoints.length;
           targetPoint = drone.waypoints[drone.currentWaypoint];
         }
         drone.eyeMat.color.setHex(0x22d3ee);
-        drone.light.color.setHex(0x22d3ee);
-        drone.light.intensity = 1.5;
+        drone.ringMat.color.setHex(0xf43f5e);
+        drone.haloMat.color.setHex(0x22d3ee);
+        drone.haloMat.opacity = 0.2;
       }
 
       const dx = targetPoint.x - drone.position.x;
@@ -307,12 +381,10 @@ export class EnemyAI {
         drone.mesh.rotation.y = targetYaw;
       }
 
-      // Hover & gyro ring animation
       const bobY = 1.55 + Math.sin(elapsed * 3.1 + drone.hoverSeed) * 0.18;
       drone.mesh.position.set(drone.position.x, bobY, drone.position.z);
       drone.ringMesh.rotation.z += dt * (drone.state === "chase" ? 5.5 : 2.2);
 
-      // Contact damage check
       const contactDist = Math.hypot(
         playerPos.x - drone.position.x,
         playerPos.z - drone.position.z
@@ -333,10 +405,16 @@ export class EnemyAI {
     return { anyChasing, hitPlayer, hitSourcePos, dronePositions };
   }
 
-  public dispose(): void {
+  private disposeVisualResources(): void {
     this.parentGroup.parent?.remove(this.parentGroup);
     for (const g of this.sharedGeo) g.dispose();
     for (const m of this.sharedMat) m.dispose();
+    this.sharedGeo = [];
+    this.sharedMat = [];
+  }
+
+  public dispose(): void {
+    this.disposeVisualResources();
     this.drones = [];
   }
 }

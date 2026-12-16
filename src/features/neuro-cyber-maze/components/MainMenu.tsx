@@ -380,7 +380,7 @@ export function MainMenu({
                               onUpdateGraphics({
                                 ...saveData.graphics,
                                 quality: q,
-                                bloomEnabled: q !== "low",
+                                bloomEnabled: q === "high",
                               })
                             }
                             className={`rounded-lg border py-1.5 font-mono uppercase text-[11px] transition ${

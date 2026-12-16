@@ -15,7 +15,7 @@ import { gridToWorld } from "./MazeGenerator";
 export class SceneManager {
   public scene: THREE.Scene;
   public camera: THREE.PerspectiveCamera;
-  public renderer: THREE.WebGLRenderer;
+  public renderer!: THREE.WebGLRenderer;
   private composer: EffectComposer | null = null;
   private bloomPass: UnrealBloomPass | null = null;
 
@@ -30,6 +30,8 @@ export class SceneManager {
 
   private graphics: GraphicsSettings;
   private contextLost = false;
+  private disposed = false;
+
   private onContextLostCallback?: () => void;
   private onContextRestoredCallback?: () => void;
 
@@ -60,31 +62,41 @@ export class SceneManager {
       this.graphics.fov,
       width / Math.max(1, height),
       0.1,
-      90
+      85
     );
-
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: this.graphics.quality !== "low",
-      powerPreference: "high-performance",
-      stencil: false,
-    });
-    this.renderer.setSize(width, height);
-    this.applyQualitySettings();
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
-
-    container.appendChild(this.renderer.domElement);
 
     this.mazeGroup = new THREE.Group();
     this.scene.add(this.mazeGroup);
-
-    this.setupPostProcessing(width, height);
 
     this.boundResize = this.handleResize.bind(this);
     this.boundContextLost = this.handleContextLost.bind(this);
     this.boundContextRestored = this.handleContextRestored.bind(this);
 
     window.addEventListener("resize", this.boundResize);
+
+    this.initRenderer(width, height);
+  }
+
+  private initRenderer(width: number, height: number): void {
+    // Prevent duplicate canvases/renderers in container
+    while (this.container.firstChild) {
+      this.container.removeChild(this.container.firstChild);
+    }
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: this.graphics.quality === "high",
+      powerPreference: "default",
+      failIfMajorPerformanceCaveat: false,
+      preserveDrawingBuffer: false,
+      stencil: false,
+      depth: true,
+    });
+    this.renderer.shadowMap.enabled = false;
+    this.renderer.setSize(width, height);
+    this.applyQualitySettings();
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.06;
+
     this.renderer.domElement.addEventListener(
       "webglcontextlost",
       this.boundContextLost,
@@ -95,6 +107,9 @@ export class SceneManager {
       this.boundContextRestored,
       false
     );
+
+    this.container.appendChild(this.renderer.domElement);
+    this.setupPostProcessing(width, height);
   }
 
   private setupPostProcessing(width: number, height: number): void {
@@ -104,18 +119,24 @@ export class SceneManager {
       this.bloomPass = null;
     }
 
-    if (!this.graphics.bloomEnabled || this.graphics.quality === "low") {
+    if (
+      this.contextLost ||
+      !this.graphics.bloomEnabled ||
+      this.graphics.quality !== "high"
+    ) {
       return;
     }
 
+    const safeW = Math.max(2, Math.floor(width * 0.5));
+    const safeH = Math.max(2, Math.floor(height * 0.5));
+
     const composer = new EffectComposer(this.renderer);
     const renderPass = new RenderPass(this.scene, this.camera);
-    const bloomStrength = this.graphics.quality === "high" ? 0.55 : 0.38;
     const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height),
-      bloomStrength,
-      0.42,
-      0.62
+      new THREE.Vector2(safeW, safeH),
+      0.48,
+      0.38,
+      0.66
     );
     const outputPass = new OutputPass();
 
@@ -125,6 +146,15 @@ export class SceneManager {
 
     this.composer = composer;
     this.bloomPass = bloomPass;
+  }
+
+  public isContextLost(): boolean {
+    if (this.contextLost) return true;
+    try {
+      return this.renderer.getContext().isContextLost();
+    } catch {
+      return true;
+    }
   }
 
   public updateGraphics(next: GraphicsSettings): void {
@@ -146,7 +176,7 @@ export class SceneManager {
   private applyQualitySettings(): void {
     const dprCap =
       this.graphics.quality === "high"
-        ? 1.75
+        ? 1.5
         : this.graphics.quality === "medium"
         ? 1.25
         : 1.0;
@@ -154,9 +184,12 @@ export class SceneManager {
   }
 
   private handleResize(): void {
+    if (this.disposed || this.contextLost) return;
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
-    this.camera.aspect = width / Math.max(1, height);
+    if (width <= 0 || height <= 0) return;
+
+    this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
     if (this.composer) {
@@ -167,12 +200,74 @@ export class SceneManager {
   private handleContextLost(e: Event): void {
     e.preventDefault();
     this.contextLost = true;
+    if (this.composer) {
+      this.composer.dispose();
+      this.composer = null;
+      this.bloomPass = null;
+    }
     this.onContextLostCallback?.();
   }
 
   private handleContextRestored(): void {
+    if (this.disposed) return;
     this.contextLost = false;
+    const width = this.container.clientWidth || window.innerWidth;
+    const height = this.container.clientHeight || window.innerHeight;
+
+    for (const tex of this.textures) {
+      tex.needsUpdate = true;
+    }
+    for (const mat of this.materials) {
+      mat.needsUpdate = true;
+    }
+
+    this.applyQualitySettings();
+    this.setupPostProcessing(width, height);
     this.onContextRestoredCallback?.();
+  }
+
+  /**
+   * Hard-recreates the WebGLRenderer cleanly when recovering from an un-restored
+   * driver reset or switching to safe mode, returning the new canvas element.
+   */
+  public recreateRenderer(safeLowMode = false): HTMLCanvasElement {
+    if (safeLowMode) {
+      this.graphics = {
+        ...this.graphics,
+        quality: "low",
+        bloomEnabled: false,
+      };
+    }
+
+    this.disposeRendererOnly();
+    this.contextLost = false;
+
+    const width = this.container.clientWidth || window.innerWidth;
+    const height = this.container.clientHeight || window.innerHeight;
+    this.initRenderer(width, height);
+    return this.renderer.domElement;
+  }
+
+  private disposeRendererOnly(): void {
+    if (this.composer) {
+      this.composer.dispose();
+      this.composer = null;
+      this.bloomPass = null;
+    }
+    if (this.renderer) {
+      this.renderer.domElement.removeEventListener(
+        "webglcontextlost",
+        this.boundContextLost
+      );
+      this.renderer.domElement.removeEventListener(
+        "webglcontextrestored",
+        this.boundContextRestored
+      );
+      this.renderer.dispose();
+      if (this.renderer.domElement.parentNode === this.container) {
+        this.container.removeChild(this.renderer.domElement);
+      }
+    }
   }
 
   private createFloorGridTexture(accentHex: string): THREE.CanvasTexture {
@@ -184,7 +279,6 @@ export class SceneManager {
     ctx.fillStyle = "#060912";
     ctx.fillRect(0, 0, 256, 256);
 
-    // Subtle secondary grid
     ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
     ctx.lineWidth = 2;
     for (let i = 0; i <= 256; i += 64) {
@@ -198,14 +292,12 @@ export class SceneManager {
       ctx.stroke();
     }
 
-    // Bright primary cell border
     ctx.strokeStyle = accentHex;
     ctx.globalAlpha = 0.45;
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, 252, 252);
     ctx.globalAlpha = 1;
 
-    // Corner node dot
     ctx.fillStyle = "#a855f7";
     ctx.fillRect(0, 0, 10, 10);
 
@@ -225,7 +317,6 @@ export class SceneManager {
     ctx.fillStyle = "#0c111e";
     ctx.fillRect(0, 0, 256, 256);
 
-    // Metallic panel seams
     ctx.strokeStyle = "#1a243d";
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, 240, 240);
@@ -234,7 +325,6 @@ export class SceneManager {
     ctx.lineTo(128, 248);
     ctx.stroke();
 
-    // Circuit trace accent
     ctx.strokeStyle = "rgba(34, 211, 238, 0.35)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -302,10 +392,10 @@ export class SceneManager {
 
     this.scene.fog = new THREE.FogExp2(0x03050c, config.fogDensity);
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0x88b4ff, 0.7);
-    const hemi = new THREE.HemisphereLight(0x38bdf8, 0x1e1b4b, 0.85);
-    const dir = new THREE.DirectionalLight(0xa5f3fc, 0.75);
+    // Lightweight 3-light rig (zero shadow maps for high stability across integrated & RTX GPUs)
+    const ambient = new THREE.AmbientLight(0x94bfff, 0.85);
+    const hemi = new THREE.HemisphereLight(0x38bdf8, 0x1e1b4b, 0.9);
+    const dir = new THREE.DirectionalLight(0xa5f3fc, 0.72);
     dir.position.set(18, 28, 14);
     this.mazeGroup.add(ambient, hemi, dir);
 
@@ -314,15 +404,15 @@ export class SceneManager {
     const centerX = ((maze.width - 1) * CELL_SIZE) / 2;
     const centerZ = ((maze.height - 1) * CELL_SIZE) / 2;
 
-    // 1. Floor with repeating neon grid texture
+    // 1. Neon Floor Grid
     const floorTex = this.createFloorGridTexture(config.accentColor);
     floorTex.repeat.set(maze.width, maze.height);
 
     const floorGeo = new THREE.PlaneGeometry(worldWidth, worldDepth);
     const floorMat = new THREE.MeshStandardMaterial({
       map: floorTex,
-      roughness: 0.35,
-      metalness: 0.72,
+      roughness: 0.4,
+      metalness: 0.65,
     });
     this.geometries.push(floorGeo);
     this.materials.push(floorMat);
@@ -332,12 +422,10 @@ export class SceneManager {
     floor.position.set(centerX, 0, centerZ);
     this.mazeGroup.add(floor);
 
-    // 2. Ceiling frame plane
+    // 2. Ceiling
     const ceilGeo = new THREE.PlaneGeometry(worldWidth, worldDepth);
-    const ceilMat = new THREE.MeshStandardMaterial({
+    const ceilMat = new THREE.MeshBasicMaterial({
       color: 0x05070e,
-      roughness: 0.8,
-      metalness: 0.4,
     });
     this.geometries.push(ceilGeo);
     this.materials.push(ceilMat);
@@ -346,7 +434,7 @@ export class SceneManager {
     ceiling.position.set(centerX, WALL_HEIGHT, centerZ);
     this.mazeGroup.add(ceiling);
 
-    // 3. Instanced Walls + Glowing Cyan & Violet Trim Strips (super efficient!)
+    // 3. Instanced Metallic Walls + Glowing Cyan & Violet Trim Strips
     const wallCells: { gx: number; gz: number }[] = [];
     for (let gz = 0; gz < maze.height; gz++) {
       for (let gx = 0; gx < maze.width; gx++) {
@@ -361,9 +449,9 @@ export class SceneManager {
       const wallGeo = new THREE.BoxGeometry(CELL_SIZE, WALL_HEIGHT, CELL_SIZE);
       const wallMat = new THREE.MeshStandardMaterial({
         map: wallTex,
-        color: 0x111726,
-        metalness: 0.82,
-        roughness: 0.32,
+        color: 0x12192b,
+        metalness: 0.78,
+        roughness: 0.34,
       });
 
       const bottomTrimGeo = new THREE.BoxGeometry(
@@ -399,6 +487,10 @@ export class SceneManager {
         wallCells.length
       );
 
+      wallInst.frustumCulled = false;
+      bottomInst.frustumCulled = false;
+      topInst.frustumCulled = false;
+
       const dummy = new THREE.Object3D();
       wallCells.forEach((cell, i) => {
         const w = gridToWorld(cell.gx, cell.gz);
@@ -422,7 +514,7 @@ export class SceneManager {
       this.mazeGroup.add(wallInst, bottomInst, topInst);
     }
 
-    // 4. Holographic Banners near Spawn & Key Landmarks
+    // 4. Holographic Spawn Banner
     const holoTex = this.createHoloBannerTexture(config);
     const holoGeo = new THREE.PlaneGeometry(2.8, 1.35);
     const holoMat = new THREE.MeshBasicMaterial({
@@ -440,18 +532,13 @@ export class SceneManager {
     this.mazeGroup.add(spawnBanner);
     this.holoScreens.push(spawnBanner);
 
-    // Spawn beacon light
-    const spawnLight = new THREE.PointLight(0x38bdf8, 2.2, 11);
-    spawnLight.position.set(spawnW.x, 3.0, spawnW.z);
-    this.mazeGroup.add(spawnLight);
-
-    // 5. Ambient Data Particle Field (optimized count based on quality)
+    // 5. Optimized Ambient Data Particles
     const particleCount =
       this.graphics.quality === "high"
-        ? 450
-        : this.graphics.quality === "medium"
         ? 240
-        : 120;
+        : this.graphics.quality === "medium"
+        ? 120
+        : 55;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = Math.random() * worldWidth - CELL_SIZE * 0.5;
@@ -463,9 +550,9 @@ export class SceneManager {
     partGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const partMat = new THREE.PointsMaterial({
       color: new THREE.Color(config.accentColor),
-      size: 0.08,
+      size: 0.085,
       transparent: true,
-      opacity: 0.58,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -496,7 +583,7 @@ export class SceneManager {
   }
 
   public render(): void {
-    if (this.contextLost) return;
+    if (this.disposed || this.isContextLost()) return;
     if (this.composer) {
       this.composer.render();
     } else {
@@ -505,23 +592,9 @@ export class SceneManager {
   }
 
   public dispose(): void {
+    this.disposed = true;
     this.clearMaze();
-    if (this.composer) {
-      this.composer.dispose();
-      this.composer = null;
-    }
     window.removeEventListener("resize", this.boundResize);
-    this.renderer.domElement.removeEventListener(
-      "webglcontextlost",
-      this.boundContextLost
-    );
-    this.renderer.domElement.removeEventListener(
-      "webglcontextrestored",
-      this.boundContextRestored
-    );
-    this.renderer.dispose();
-    if (this.renderer.domElement.parentNode === this.container) {
-      this.container.removeChild(this.renderer.domElement);
-    }
+    this.disposeRendererOnly();
   }
 }

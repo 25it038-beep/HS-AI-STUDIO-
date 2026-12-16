@@ -93,6 +93,13 @@ export class PlayerController {
     window.addEventListener("blur", this.boundBlur);
   }
 
+  public attachCanvas(newCanvas: HTMLElement): void {
+    if (this.canvas === newCanvas) return;
+    this.canvas.removeEventListener("mousedown", this.boundMouseDown);
+    this.canvas = newCanvas;
+    this.canvas.addEventListener("mousedown", this.boundMouseDown);
+  }
+
   public setActive(active: boolean): void {
     this.active = active;
     if (!active) {

@@ -35,6 +35,7 @@ export class GameEngine {
   private collectibles: CollectibleManager | null = null;
 
   private phase: GamePhase = "menu";
+  private phaseBeforeContextLoss: GamePhase | null = null;
   private levelIndex = 0;
   private levelConfig: LevelConfig = LEVEL_CONFIGS[0];
 
@@ -57,13 +58,17 @@ export class GameEngine {
   private droneAlertActive = false;
 
   private rafId: number | null = null;
+  private autoRecoveryTimer: number | null = null;
   private lastTimestamp = 0;
   private telemetryTimer = 0;
+  private slowFrameStreak = 0;
   private tabHidden = false;
+  private contextLost = false;
   private disposed = false;
 
+  private graphicsSettings: GraphicsSettings;
   private onTelemetry: (t: GameTelemetry, minimap: MinimapSnapshot) => void;
-  private onContextIssue: (lost: boolean) => void;
+  private onContextIssue: (lost: boolean, autoDowngraded?: GraphicsSettings) => void;
   private boundVisibilityChange: () => void;
 
   constructor(
@@ -72,21 +77,17 @@ export class GameEngine {
     graphicsSettings: GraphicsSettings,
     callbacks: {
       onTelemetry: (t: GameTelemetry, minimap: MinimapSnapshot) => void;
-      onContextIssue: (lost: boolean) => void;
+      onContextIssue: (lost: boolean, autoDowngraded?: GraphicsSettings) => void;
     }
   ) {
+    this.graphicsSettings = { ...graphicsSettings };
     this.onTelemetry = callbacks.onTelemetry;
     this.onContextIssue = callbacks.onContextIssue;
 
     this.audioManager = new AudioManager(audioSettings);
     this.sceneManager = new SceneManager(container, graphicsSettings, {
-      onContextLost: () => {
-        this.pauseGame();
-        this.onContextIssue(true);
-      },
-      onContextRestored: () => {
-        this.onContextIssue(false);
-      },
+      onContextLost: () => this.handleContextLost(),
+      onContextRestored: () => this.handleContextRestored(),
     });
 
     // Build initial Sector-01 backdrop for live 3D menu preview
@@ -98,10 +99,100 @@ export class GameEngine {
     this.startLoop();
   }
 
+  private handleContextLost(): void {
+    this.contextLost = true;
+    this.stopLoop();
+
+    if (this.phase === "playing") {
+      this.phaseBeforeContextLoss = "playing";
+      this.phase = "paused";
+      this.player?.setActive(false);
+    } else {
+      this.phaseBeforeContextLoss = this.phase;
+    }
+
+    this.onContextIssue(true);
+    this.emitTelemetry();
+
+    // Attempt automatic safe-mode recovery if browser does not restore context within 1.8s
+    if (this.autoRecoveryTimer !== null) {
+      window.clearTimeout(this.autoRecoveryTimer);
+    }
+    this.autoRecoveryTimer = window.setTimeout(() => {
+      this.autoRecoveryTimer = null;
+      if (!this.disposed && this.contextLost) {
+        this.retryRendering(true);
+      }
+    }, 1800);
+  }
+
+  private handleContextRestored(): void {
+    if (this.disposed) return;
+    if (this.autoRecoveryTimer !== null) {
+      window.clearTimeout(this.autoRecoveryTimer);
+      this.autoRecoveryTimer = null;
+    }
+    this.contextLost = false;
+
+    // Rebuild environment & entity meshes from preserved mazeData & state
+    this.sceneManager.buildMazeEnvironment(this.mazeData, this.levelConfig);
+    this.collectibles?.rebuildMeshes(this.sceneManager.scene);
+    this.enemyAI?.rebuildMeshes(this.sceneManager.scene);
+
+    this.onContextIssue(false);
+    this.startLoop();
+    this.emitTelemetry();
+  }
+
+  /**
+   * Manually or automatically recreates the WebGLRenderer and rebuilds all GPU resources
+   * while preserving the exact level, maze, player coordinates, score, and inventory.
+   */
+  public retryRendering(useSafeLowMode = false): void {
+    if (this.disposed) return;
+    if (this.autoRecoveryTimer !== null) {
+      window.clearTimeout(this.autoRecoveryTimer);
+      this.autoRecoveryTimer = null;
+    }
+
+    let downgraded: GraphicsSettings | undefined;
+    if (useSafeLowMode && this.graphicsSettings.quality !== "low") {
+      downgraded = {
+        ...this.graphicsSettings,
+        quality: "low",
+        bloomEnabled: false,
+      };
+      this.graphicsSettings = downgraded;
+    }
+
+    const newCanvas = this.sceneManager.recreateRenderer(useSafeLowMode);
+    this.player?.attachCanvas(newCanvas);
+
+    this.contextLost = false;
+    this.sceneManager.buildMazeEnvironment(this.mazeData, this.levelConfig);
+    this.collectibles?.rebuildMeshes(this.sceneManager.scene);
+    this.enemyAI?.rebuildMeshes(this.sceneManager.scene);
+
+    this.onContextIssue(false, downgraded);
+    this.startLoop();
+
+    if (this.phaseBeforeContextLoss === "playing") {
+      this.phaseBeforeContextLoss = null;
+      this.statusBanner = "GRAPHICS PIPELINE RESTORED — CLICK RESUME";
+      this.statusBannerTimer = 3.0;
+    }
+    this.emitTelemetry();
+  }
+
   private handleVisibilityChange(): void {
     this.tabHidden = document.hidden;
-    if (document.hidden && this.phase === "playing") {
-      this.pauseGame();
+    if (document.hidden) {
+      this.stopLoop();
+      if (this.phase === "playing") {
+        this.pauseGame();
+      }
+    } else if (!this.contextLost && !this.disposed) {
+      this.startLoop();
     }
   }
 
@@ -113,11 +204,9 @@ export class GameEngine {
     this.levelIndex = Math.max(0, Math.min(LEVEL_CONFIGS.length - 1, levelIdx));
     this.levelConfig = LEVEL_CONFIGS[this.levelIndex];
 
-    // Dispose old level entities
     this.enemyAI?.dispose();
     this.collectibles?.dispose();
 
-    // Generate guaranteed-solvable maze
     this.mazeData = MazeGenerator.generate(this.levelConfig);
     this.collision = new CollisionSystem(this.mazeData);
     this.sceneManager.buildMazeEnvironment(this.mazeData, this.levelConfig);
@@ -158,7 +247,6 @@ export class GameEngine {
       this.player.setSensitivity(sensitivity);
     }
 
-    // Reset mission stats
     this.health = 100;
     this.maxHealth = 100;
     this.score = 0;
@@ -207,7 +295,7 @@ export class GameEngine {
   }
 
   public resumeGame(): void {
-    if (this.phase !== "paused") return;
+    if (this.phase !== "paused" || this.contextLost) return;
     this.audioManager.unlock();
     this.phase = "playing";
     this.player.setActive(true);
@@ -227,6 +315,8 @@ export class GameEngine {
   }
 
   public updateGraphicsSettings(next: GraphicsSettings): void {
+    this.graphicsSettings = { ...next };
+    this.slowFrameStreak = 0;
     this.sceneManager.updateGraphics(next);
     this.player?.setSensitivity(next.mouseSensitivity);
   }
@@ -263,20 +353,51 @@ export class GameEngine {
     this.emitTelemetry();
   }
 
+  private stopLoop(): void {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
   private startLoop(): void {
+    if (this.rafId !== null || this.disposed || this.contextLost || this.tabHidden) {
+      return;
+    }
     this.lastTimestamp = performance.now();
     const tick = (now: number) => {
-      if (this.disposed) return;
+      if (this.disposed || this.contextLost || this.tabHidden) {
+        this.rafId = null;
+        return;
+      }
       this.rafId = requestAnimationFrame(tick);
 
       const rawDt = (now - this.lastTimestamp) / 1000;
       this.lastTimestamp = now;
       const dt = Math.min(0.05, Math.max(0.001, rawDt));
 
-      if (this.tabHidden) return;
-
+      const frameStart = performance.now();
       this.update(dt, now / 1000);
       this.sceneManager.render();
+      const renderCostMs = performance.now() - frameStart;
+
+      // Adaptive performance guard: if GPU consistently takes >36ms/frame, step down to protect driver stability
+      if (this.graphicsSettings.quality === "high" && renderCostMs > 36) {
+        this.slowFrameStreak++;
+        if (this.slowFrameStreak >= 45) {
+          this.slowFrameStreak = 0;
+          const adaptive: GraphicsSettings = {
+            ...this.graphicsSettings,
+            quality: "medium",
+            bloomEnabled: false,
+          };
+          this.graphicsSettings = adaptive;
+          this.sceneManager.updateGraphics(adaptive);
+          this.onContextIssue(false, adaptive);
+        }
+      } else {
+        this.slowFrameStreak = Math.max(0, this.slowFrameStreak - 1);
+      }
     };
     this.rafId = requestAnimationFrame(tick);
   }
@@ -285,7 +406,6 @@ export class GameEngine {
     this.sceneManager.updateEffects(dt, elapsed);
 
     if (this.phase === "menu") {
-      // Gentle orbital camera preview in menu
       const spawnW = gridToWorld(
         this.mazeData.spawn.x,
         this.mazeData.spawn.z
@@ -319,13 +439,11 @@ export class GameEngine {
       this.pickupFlash = Math.max(0, this.pickupFlash - dt * 2.5);
     }
 
-    // Time limit check
     if (this.elapsedSeconds >= this.levelConfig.timeLimitSeconds) {
       this.triggerGameOver("Neural Link Timeout — Sector Purge Initiated");
       return;
     }
 
-    // 1. Update player movement & physics
     this.player.update(
       dt,
       this.collision,
@@ -333,7 +451,6 @@ export class GameEngine {
       this.mazeData.hiddenPassages
     );
 
-    // 2. Update collectibles, doors, lasers, exit portal
     if (this.collectibles) {
       const colRes = this.collectibles.update(
         dt,
@@ -379,7 +496,6 @@ export class GameEngine {
       }
     }
 
-    // 3. Update Enemy Drones
     if (this.enemyAI) {
       const enemyRes = this.enemyAI.update(
         dt,
@@ -406,7 +522,6 @@ export class GameEngine {
       }
     }
 
-    // Emit HUD telemetry at ~20Hz to keep React ultra-fast
     this.telemetryTimer += dt;
     if (this.telemetryTimer >= 0.05) {
       this.telemetryTimer = 0;
@@ -530,9 +645,10 @@ export class GameEngine {
 
   public dispose(): void {
     this.disposed = true;
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
+    this.stopLoop();
+    if (this.autoRecoveryTimer !== null) {
+      window.clearTimeout(this.autoRecoveryTimer);
+      this.autoRecoveryTimer = null;
     }
     document.removeEventListener(
       "visibilitychange",

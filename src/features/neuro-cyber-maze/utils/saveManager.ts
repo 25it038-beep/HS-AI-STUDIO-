@@ -3,6 +3,7 @@ import {
   GraphicsSettings,
   LEVEL_CONFIGS,
 } from "./gameConfig";
+import { buildGraphicsPreset, detectGpuProfile } from "./gpuDetector";
 
 const STORAGE_KEY = "hsai_neuro_cyber_maze_v1";
 
@@ -14,6 +15,7 @@ export interface NeuroMazeSaveData {
   completedLevels: number[];
   audio: AudioSettings;
   graphics: GraphicsSettings;
+  graphicsCustomized: boolean;
   tutorialSeen: boolean;
 }
 
@@ -30,11 +32,12 @@ export const DEFAULT_SAVE_DATA: NeuroMazeSaveData = {
     muted: false,
   },
   graphics: {
-    quality: "high",
-    bloomEnabled: true,
+    quality: "medium",
+    bloomEnabled: false,
     mouseSensitivity: 1.0,
     fov: 75,
   },
+  graphicsCustomized: false,
   tutorialSeen: false,
 };
 
@@ -44,8 +47,28 @@ export function loadSaveData(): NeuroMazeSaveData {
   }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_SAVE_DATA);
+    if (!raw) {
+      const profile = detectGpuProfile();
+      return {
+        ...structuredClone(DEFAULT_SAVE_DATA),
+        graphics: buildGraphicsPreset(profile.quality),
+      };
+    }
+
     const parsed = JSON.parse(raw) as Partial<NeuroMazeSaveData>;
+    const customized = Boolean(parsed.graphicsCustomized);
+
+    let graphics: GraphicsSettings;
+    if (customized && parsed.graphics) {
+      graphics = {
+        ...DEFAULT_SAVE_DATA.graphics,
+        ...parsed.graphics,
+      };
+    } else {
+      const profile = detectGpuProfile();
+      graphics = buildGraphicsPreset(profile.quality, parsed.graphics);
+    }
+
     return {
       version: 1,
       unlockedLevel: Math.min(
@@ -67,10 +90,8 @@ export function loadSaveData(): NeuroMazeSaveData {
         ...DEFAULT_SAVE_DATA.audio,
         ...(parsed.audio || {}),
       },
-      graphics: {
-        ...DEFAULT_SAVE_DATA.graphics,
-        ...(parsed.graphics || {}),
-      },
+      graphics,
+      graphicsCustomized: customized,
       tutorialSeen: Boolean(parsed.tutorialSeen),
     };
   } catch {
@@ -131,10 +152,15 @@ export function updateAudioSettings(audio: AudioSettings): NeuroMazeSaveData {
 }
 
 export function updateGraphicsSettings(
-  graphics: GraphicsSettings
+  graphics: GraphicsSettings,
+  customized = true
 ): NeuroMazeSaveData {
   const current = loadSaveData();
-  const next: NeuroMazeSaveData = { ...current, graphics };
+  const next: NeuroMazeSaveData = {
+    ...current,
+    graphics,
+    graphicsCustomized: customized,
+  };
   persistSaveData(next);
   return next;
 }
