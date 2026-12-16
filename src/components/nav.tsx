@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/#about", label: "About" },
   { href: "/#projects", label: "Projects" },
   { href: "/journey", label: "Endless Journey" },
+  { href: "/neuro-arcade", label: "NEURO ARCADE" },
   { href: PORTFOLIO_URL, label: "Portfolio", external: true },
 ];
 
@@ -64,7 +65,7 @@ export function Nav() {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-5 lg:gap-7 md:flex">
             {LINKS.map((l) =>
               l.external ? (
                 <a
@@ -72,7 +73,7 @@ export function Nav() {
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[13px] font-medium text-emerald-400 transition-colors hover:text-emerald-300"
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-medium text-emerald-400 transition-colors hover:text-emerald-300"
                 >
                   {l.label}
                   <ArrowUpRight className="h-3 w-3" />
@@ -81,7 +82,11 @@ export function Nav() {
                 <Link
                   key={l.label}
                   href={l.href}
-                  className="text-[13px] font-medium text-white/55 transition-colors hover:text-white"
+                  className={`whitespace-nowrap text-[13px] font-medium transition-colors ${
+                    l.href === "/neuro-arcade"
+                      ? "text-cyan-300 hover:text-cyan-200"
+                      : "text-white/55 hover:text-white"
+                  }`}
                 >
                   {l.label}
                 </Link>
