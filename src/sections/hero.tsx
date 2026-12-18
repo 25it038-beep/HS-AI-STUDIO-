@@ -169,6 +169,7 @@ export function Hero() {
           transition={{ duration: 1, delay: 1.1 }}
         >
           {[
+            { name: "NEURO", c: "#38bdf8" },
             { name: "Gravity LLM", c: "#10b981" },
             { name: "Galaxy Vision", c: "#c084fc" },
             { name: "Electron AI", c: "#38bdf8" },
@@ -187,7 +188,7 @@ export function Hero() {
           ))}
           <span className="ml-auto hidden items-center gap-2 text-sm text-white/35 sm:flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            10 systems · 9 live
+            11 systems · 10 live
           </span>
         </motion.div>
       </div>

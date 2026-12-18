@@ -1,5 +1,6 @@
 import { Hero } from "@/sections/hero";
 import { Intro } from "@/sections/intro";
+import { NeuroSection } from "@/sections/neuro";
 import { Featured } from "@/sections/featured";
 import { MultiModel } from "@/sections/multi-model";
 import { DigitalIdentity } from "@/sections/digital-identity";
@@ -16,6 +17,7 @@ export default function Home() {
     <>
       <Hero />
       <Intro />
+      <NeuroSection />
       <Featured />
       <MultiModel />
       <DigitalIdentity />

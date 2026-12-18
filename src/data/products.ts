@@ -34,6 +34,103 @@ export interface ProductDetail extends Product {
 
 export const products: ProductDetail[] = [
   {
+    id: "neuro",
+    number: "00",
+    name: "NEURO",
+    tagline: "Intelligence That Powers Possibility · Floating Desktop AI Assistant & Automation Notch",
+    description:
+      "A floating desktop AI assistant and automation notch for Windows 10/11 (x64) built by Harshan Seliyan (HS AI Solutions). Sitting unobtrusively at the top of your screen, NEURO expands on hover or shortcut to deliver NVIDIA NIM and local GGUF reasoning, on-device Whisper & Kokoro voice interaction, CUA desktop and Playwright browser automation, and live system widgets without leaving your workflow.",
+    long: "NEURO by HS AI Solutions (v2.0.0) is an AI-powered desktop productivity and automation environment for Windows (64-bit). Anchored as a compact top-bar floating notch with smooth hover-expand, drag-to-reposition, auto-hide, and global hotkeys (Control+Alt+N to toggle, Control+Alt+V for voice, Control+Alt+X to stop), NEURO bridges natural-language reasoning with real desktop and Chromium/Playwright browser execution. It supports NVIDIA NIM (default model qwen/qwen4-35b-a3b) alongside OpenAI, OpenRouter, DeepSeek, custom OpenAI-compatible endpoints with automatic provider fallback, and optional offline GGUF inference via llama-server.exe. Background workers power local Whisper speech-to-text, Kokoro text-to-speech, wake-word detection ('neuro'), VAD, and barge-in. All API keys are encrypted locally using Windows DPAPI (Electron safeStorage), and an integrated updater verifies releases via SHA-256 checksums with automatic rollback on failure.",
+    category: "DESKTOP AI & AUTOMATION NOTCH",
+    url: "",
+    status: "live",
+    downloadUrl: "/api/neuro/download",
+    collaboratorOnly: false,
+    features: [
+      "Floating Notch Interface: Compact top-bar pill with hover-expand, drag-to-reposition, auto-hide, and Ctrl+Alt+N/V/X global shortcuts",
+      "Cloud & Local AI Reasoning: NVIDIA NIM (qwen/qwen4-35b-a3b), OpenAI, OpenRouter, DeepSeek fallback, plus optional offline GGUF via llama-server.exe",
+      "On-Device Voice (STT & TTS): Background Whisper STT and Kokoro TTS workers with wake-word ('neuro'), VAD, and barge-in",
+      "Desktop & Browser Automation: Built-in CUA desktop driver and Playwright automation (Edge / Chrome / Chromium) with risk-classified approvals",
+      "Live Dashboard & Specialized Agents: System monitor, weather, .ics calendar, Windows notifications mirror, media controls, Office/PPTX/Kaggle/Dev/Quiz agents",
+      "Encrypted Credential Storage: Local Windows DPAPI (Electron safeStorage) encryption; API keys never exposed to UI or child processes",
+      "Automatic Updates: Background updater with SHA-256 checksum verification, publisher verification where available, and automatic rollback",
+    ],
+    technologies: [
+      "NVIDIA NIM API",
+      "Local GGUF (llama-server.exe)",
+      "Electron & safeStorage (DPAPI)",
+      "Chromium & Playwright",
+      "CUA Desktop Driver",
+      "Whisper STT & Kokoro TTS",
+      "Windows 10/11 (x64)",
+      "SHA-256 Auto-Updater",
+    ],
+    accent: "#38bdf8",
+    preview: "neuro",
+    flow: [
+      {
+        step: "Give NEURO an instruction",
+        detail: "Summon the floating notch via hover or Ctrl+Alt+N, or speak with wake-word 'neuro' / Ctrl+Alt+V.",
+      },
+      {
+        step: "Interpret objective & plan",
+        detail: "NEURO interprets your goal via NVIDIA NIM (or configured fallback / local GGUF) and builds an execution plan.",
+      },
+      {
+        step: "Select tools & approve risk",
+        detail: "Selects Playwright browser automation, CUA desktop driver, or specialized agents under Ask / Confirm / Continuous approval rules.",
+      },
+      {
+        step: "Execute & monitor workflow",
+        detail: "Performs supported browser and desktop mouse/keyboard interactions while monitoring progress and catching errors.",
+      },
+      {
+        step: "Verify & present output",
+        detail: "Verifies execution results and presents completed documents, slides, or answers directly in the notch.",
+      },
+    ],
+    capabilities: [
+      "AI-powered natural-language interaction via text and on-device voice",
+      "Intelligent multi-step task planning, progress monitoring, and result verification",
+      "Browser automation using Playwright with Microsoft Edge, Google Chrome, and Chromium",
+      "Desktop automation through CUA mouse and keyboard interactions with emergency stop (Ctrl+Alt+X)",
+      "Document and presentation productivity via specialized Office, PowerPoint, Kaggle, Dev, and Quiz agents",
+      "Error detection and recovery with risk-classified tool approvals",
+      "NVIDIA NIM reasoning with multi-provider fallback and optional offline GGUF",
+      "DPAPI-encrypted credential storage and SHA-256 verified updates",
+    ],
+    useCases: [
+      {
+        title: "Hands-free desktop & browser workflows",
+        description: "Automate repetitive browser research, form navigation, and desktop interactions from a top-screen floating notch.",
+      },
+      {
+        title: "Instant voice-first assistance",
+        description: "Use local Whisper STT and Kokoro TTS with wake-word detection and barge-in without uploading voice audio to external servers.",
+      },
+      {
+        title: "Document & presentation productivity",
+        description: "Delegate Office workflows, PowerPoint slide decks, Kaggle analysis, developer tasks, and quizzes to specialized agents.",
+      },
+      {
+        title: "Ambient workspace monitoring",
+        description: "Glance at live CPU, memory, battery, network, weather, .ics calendar events, media controls, and Windows notifications.",
+      },
+    ],
+    technicalSpecs: [
+      { property: "Product Name", value: "NEURO by HS AI Solutions" },
+      { property: "Version", value: "2.0.0 (Tag: Neuro)" },
+      { property: "Platform & Architecture", value: "Windows 10 / Windows 11 (64-bit / x64)" },
+      { property: "Installer", value: "NEURO-Setup.exe (333.7 MB / 349,940,688 bytes)" },
+      { property: "SHA-256 Checksum", value: "b2e0d9dad2f8bf628637fbd9ce113cae75968d33127cbff4a18569f708db90e4" },
+      { property: "Primary AI Engine", value: "NVIDIA NIM (default: qwen/qwen4-35b-a3b) + multi-provider fallback" },
+      { property: "Offline Mode", value: "Optional Local GGUF via llama-server.exe" },
+      { property: "Voice Pipeline", value: "Local Whisper (STT) + Kokoro (TTS) with wake-word & VAD" },
+      { property: "Automation Stack", value: "CUA Desktop Driver + Playwright (Edge / Chrome / Chromium)" },
+      { property: "Security", value: "Windows DPAPI (Electron safeStorage) + SHA-256 Updater" },
+    ],
+  },
+  {
     id: "july-llm",
     number: "01",
     name: "July LLM",

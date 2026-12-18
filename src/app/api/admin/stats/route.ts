@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAnnouncements, getSubscriptions, getDeliveryLogs } from "@/lib/notifications-store";
+import { getNeuroCollaborations, getNeuroDownloadTelemetry } from "@/lib/neuro-store";
 import { verifyAdminKey } from "@/lib/security";
 
 export async function GET(req: NextRequest) {
@@ -17,6 +18,8 @@ export async function GET(req: NextRequest) {
     const announcements = getAnnouncements();
     const subscriptions = getSubscriptions();
     const deliveryLogs = getDeliveryLogs();
+    const neuroCollaborations = getNeuroCollaborations();
+    const neuroTelemetry = getNeuroDownloadTelemetry();
 
     return NextResponse.json({
       success: true,
@@ -24,9 +27,12 @@ export async function GET(req: NextRequest) {
         totalAnnouncements: announcements.length,
         totalSubscribers: subscriptions.filter((s) => s.isActive).length,
         totalDeliveries: deliveryLogs.reduce((acc, curr) => acc + curr.successful, 0),
+        neuroCollaborationsCount: neuroCollaborations.length,
+        neuroDownloadClicks: neuroTelemetry.downloadButtonClicks,
       },
       announcements,
       deliveryLogs,
+      neuroCollaborations,
     });
   } catch {
     return NextResponse.json(

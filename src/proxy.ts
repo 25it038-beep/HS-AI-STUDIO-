@@ -94,6 +94,8 @@ export function proxy(req: NextRequest) {
 
     if (pathname.startsWith("/api/admin")) {
       rateLimit = 15; // Strict: 15 attempts/min for admin endpoints
+    } else if (pathname.startsWith("/api/neuro")) {
+      rateLimit = 20; // Strict: 20 requests/min for NEURO download & collaboration endpoints
     } else if (pathname.startsWith("/api/download")) {
       rateLimit = 30; // 30 download checks/min
     } else if (pathname.startsWith("/api/assistant")) {

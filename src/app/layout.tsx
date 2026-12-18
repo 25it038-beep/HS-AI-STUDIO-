@@ -35,8 +35,13 @@ export const metadata: Metadata = {
   creator: "Harshan Seliyan B S",
   publisher: "Harshan Seliyan B S",
   description:
-    "A growing collection of intelligent applications built by Harshan Seliyan B S to create, communicate, protect, and unlock human potential. Gravity LLM · Galaxy Vision · Electron AI · Pendulum · Lumina · HSBot · Ledger · Phishing Defence · HS CODE · Academia AI.",
+    "A growing collection of intelligent applications built by Harshan Seliyan B S to create, communicate, protect, and unlock human potential. NEURO · Gravity LLM · Galaxy Vision · Electron AI · Pendulum · Lumina · HSBot · Ledger · Phishing Defence · HS CODE · Academia AI.",
   keywords: [
+    "NEURO",
+    "NEURO by HS AI Solutions",
+    "NEURO Desktop AI Assistant",
+    "Floating AI Notch Windows",
+    "NVIDIA NIM Desktop Assistant",
     "Harshan Seliyan B S",
     "Harshan Seliyan",
     "HS AI Solutions",

@@ -111,6 +111,14 @@ function ProductCell({
                 </button>
               )}
             </div>
+          ) : product.id === "neuro" ? (
+            <Link
+              href="/#neuro-download"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-950/25 px-4 text-[13px] font-semibold text-sky-300 transition-colors duration-300 hover:border-sky-300 hover:bg-sky-900/35"
+            >
+              <span>Download Windows</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           ) : product.downloadUrl ? (
             <button
               type="button"

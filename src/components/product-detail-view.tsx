@@ -188,6 +188,23 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                       </span>
                     </div>
                   </div>
+                ) : product.id === "neuro" ? (
+                  <>
+                    <Link
+                      href="/#neuro-download"
+                      className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-black transition-all duration-300 hover:bg-zinc-200 active:scale-[0.98]"
+                    >
+                      <span>Download NEURO for Windows</span>
+                      <DownloadIcon className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/#neuro-collaborate"
+                      className="inline-flex h-12 items-center gap-2 rounded-full border border-white/20 px-6 text-sm font-medium text-white transition-colors hover:border-white/45 hover:bg-white/5"
+                    >
+                      <span>Collaborate on NEURO</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </>
                 ) : product.downloadUrl ? (
                   <>
                     <button

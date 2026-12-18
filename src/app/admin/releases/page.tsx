@@ -21,9 +21,29 @@ export default function AdminReleasesPage() {
   const [publishFeedback, setPublishFeedback] = useState<string | null>(null);
 
   // Dashboard Stats & Lists
-  const [stats, setStats] = useState<{ totalAnnouncements: number; totalSubscribers: number; totalDeliveries: number } | null>(null);
+  const [stats, setStats] = useState<{
+    totalAnnouncements: number;
+    totalSubscribers: number;
+    totalDeliveries: number;
+    neuroCollaborationsCount?: number;
+    neuroDownloadClicks?: number;
+  } | null>(null);
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
+  const [neuroCollaborations, setNeuroCollaborations] = useState<
+    Array<{
+      id: string;
+      type: string;
+      fullName: string;
+      email: string;
+      githubUrl?: string;
+      skills: string;
+      areaOfInterest: string;
+      contributionIdea: string;
+      introduction: string;
+      submittedAt: string;
+    }>
+  >([]);
 
   // Load key from localStorage on mount
   useEffect(() => {
@@ -48,6 +68,7 @@ export default function AdminReleasesPage() {
       setStats(data.stats);
       setAnnouncements(data.announcements || []);
       setLogs(data.deliveryLogs || []);
+      setNeuroCollaborations(data.neuroCollaborations || []);
       localStorage.setItem("hs_admin_secret_key", key);
     } catch (err: any) {
       setIsAuthenticated(false);
@@ -209,7 +230,7 @@ export default function AdminReleasesPage() {
 
         {/* Metric Cards */}
         {stats && (
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
               <span className="font-mono text-[11px] uppercase tracking-wider text-white/40">Total Announcements</span>
               <p className="mt-2 text-3xl font-bold text-white">{stats.totalAnnouncements}</p>
@@ -221,6 +242,14 @@ export default function AdminReleasesPage() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
               <span className="font-mono text-[11px] uppercase tracking-wider text-white/40">Successful Push Deliveries</span>
               <p className="mt-2 text-3xl font-bold text-emerald-400">{stats.totalDeliveries}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-white/40">NEURO Download Clicks</span>
+              <p className="mt-2 text-3xl font-bold text-white">{stats.neuroDownloadClicks ?? 0}</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-5">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-300">NEURO Collaborators</span>
+              <p className="mt-2 text-3xl font-bold text-emerald-300">{stats.neuroCollaborationsCount ?? 0}</p>
             </div>
           </div>
         )}
@@ -429,6 +458,70 @@ export default function AdminReleasesPage() {
               </tbody>
             </table>
           </div>
+        </div>
+        {/* NEURO Collaboration Requests */}
+        <div className="mt-12 rounded-2xl border border-white/10 bg-[#12111b] p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold text-white">NEURO Collaboration Requests</h2>
+              <p className="mt-1 text-xs text-muted-dark">
+                Incoming collaborator applications, feature suggestions, and bug reports submitted via NEURO.
+              </p>
+            </div>
+            <span className="font-mono text-xs text-cyan-300">
+              {neuroCollaborations.length} total
+            </span>
+          </div>
+          {neuroCollaborations.length === 0 ? (
+            <p className="mt-6 text-xs font-mono text-white/40">
+              No NEURO collaboration requests submitted yet.
+            </p>
+          ) : (
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full text-left text-xs font-mono">
+                <thead>
+                  <tr className="border-b border-white/10 text-white/40 uppercase">
+                    <th className="py-3 px-4">Contributor</th>
+                    <th className="py-3 px-4">Type</th>
+                    <th className="py-3 px-4">Area</th>
+                    <th className="py-3 px-4">Skills</th>
+                    <th className="py-3 px-4">Idea / Report</th>
+                    <th className="py-3 px-4">Submitted</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-white/80">
+                  {neuroCollaborations.map((c) => (
+                    <tr key={c.id} className="hover:bg-white/[0.02] align-top">
+                      <td className="py-3 px-4">
+                        <p className="font-semibold text-white">{c.fullName}</p>
+                        <p className="text-[11px] text-cyan-300">{c.email}</p>
+                        {c.githubUrl && (
+                          <a
+                            href={c.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[10px] text-white/50 hover:text-white underline"
+                          >
+                            GitHub
+                          </a>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 uppercase text-emerald-300">{c.type}</td>
+                      <td className="py-3 px-4">{c.areaOfInterest}</td>
+                      <td className="py-3 px-4 max-w-[180px] text-white/60">{c.skills}</td>
+                      <td className="py-3 px-4 max-w-[320px] font-sans text-white/80">
+                        <p>{c.contributionIdea}</p>
+                        <p className="mt-1 text-[11px] text-white/45">{c.introduction}</p>
+                      </td>
+                      <td className="py-3 px-4 text-white/50">
+                        {new Date(c.submittedAt).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>
