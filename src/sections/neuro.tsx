@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Parallax } from "@/components/ui/Showcase";
 import { ArrowUpRight, DownloadIcon } from "@/components/ui/icons";
 import { NeuroPreview } from "@/components/previews/NeuroPreview";
-import { NeuroCollaborationForm } from "@/components/neuro/NeuroCollaborationForm";
+import { NeuroCollaborationModal } from "@/components/neuro/NeuroCollaborationModal";
 import {
   type CollaborationType,
   NEURO_VERSION,
@@ -157,12 +157,12 @@ export function NeuroSection() {
   >("idle");
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [downloadMessage, setDownloadMessage] = useState<string | null>(null);
-  const [showPostDownloadInvite, setShowPostDownloadInvite] = useState(false);
 
-  // Collaboration state
+  // Collaboration modal state (opens automatically after download or via single pill)
+  const [collabModalOpen, setCollabModalOpen] = useState(false);
   const [collabType, setCollabType] = useState<CollaborationType>("collaborator");
-  const [githubNotice, setGithubNotice] = useState<string | null>(null);
-  const collabSectionRef = useRef<HTMLDivElement>(null);
+  const [triggeredByDownload, setTriggeredByDownload] = useState(false);
+  const popupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -178,12 +178,34 @@ export function NeuroSection() {
       });
     return () => {
       active = false;
+      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
     };
   }, []);
 
-  const scrollToCollabForm = (mode: CollaborationType) => {
+  useEffect(() => {
+    const checkHash = () => {
+      if (typeof window !== "undefined" && window.location.hash === "#neuro-collaborate") {
+        setCollabType("collaborator");
+        setTriggeredByDownload(false);
+        setCollabModalOpen(true);
+      }
+    };
+    checkHash();
+    window.addEventListener("hashchange", checkHash);
+    return () => window.removeEventListener("hashchange", checkHash);
+  }, []);
+
+  const openCollabModal = (mode: CollaborationType, fromDownload = false) => {
     setCollabType(mode);
-    collabSectionRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    setTriggeredByDownload(fromDownload);
+    setCollabModalOpen(true);
+  };
+
+  const schedulePostDownloadPopup = () => {
+    if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+    popupTimerRef.current = setTimeout(() => {
+      openCollabModal("collaborator", true);
+    }, 650);
   };
 
   const trackExternalDownload = () => {
@@ -191,7 +213,7 @@ export function NeuroSection() {
     setDownloadMessage(
       `Downloading ${release.fileName} (${release.version}) over HTTPS from GitHub Releases. Verify the SHA-256 checksum before running the installer manually.`
     );
-    setShowPostDownloadInvite(true);
+    schedulePostDownloadPopup();
 
     fetch("/api/neuro/download", {
       method: "POST",
@@ -245,8 +267,6 @@ export function NeuroSection() {
           data.error ||
             "The NEURO Windows installer URL is not configured yet. Supply NEURO_INSTALLER_URL (HTTPS) in the server environment to enable live downloads."
         );
-        // Still surface collaboration invite so users can participate without false completion claims
-        setShowPostDownloadInvite(true);
         return;
       }
 
@@ -310,7 +330,7 @@ export function NeuroSection() {
         setDownloadMessage(
           `Download started for ${release.fileName}. Verify the SHA-256 checksum before running the installer manually.`
         );
-        setShowPostDownloadInvite(true);
+        schedulePostDownloadPopup();
         return;
       }
 
@@ -327,7 +347,7 @@ export function NeuroSection() {
       setDownloadMessage(
         `Opened official HTTPS installer download (${release.fileName}). Your browser handles transfer progress; run NEURO-Setup.exe manually after verifying the checksum.`
       );
-      setShowPostDownloadInvite(true);
+      schedulePostDownloadPopup();
     } catch (err: unknown) {
       setDownloadState("error");
       setDownloadMessage(
@@ -645,6 +665,14 @@ export function NeuroSection() {
                   >
                     {showReleaseNotes ? "Hide Release Notes" : "View Release Notes"}
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openCollabModal("collaborator", false)}
+                    className="inline-flex h-12 items-center gap-2 rounded-full border border-sky-400/35 bg-sky-500/10 px-5 text-xs font-semibold text-sky-200 transition-colors hover:border-sky-300/60 hover:bg-sky-500/20 hover:text-white whitespace-nowrap"
+                  >
+                    Collaborate on NEURO
+                  </button>
                 </div>
 
                 {/* Progress Bar (when streaming) */}
@@ -802,152 +830,19 @@ export function NeuroSection() {
                 </dl>
               </div>
             </div>
-
-            {/* Post-Download Collaboration Invitation */}
-            {showPostDownloadInvite && (
-              <motion.div
-                initial={reduce ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35 }}
-                className="mt-8 flex flex-col justify-between gap-4 rounded-2xl border border-sky-400/30 bg-sky-950/20 p-6 sm:flex-row sm:items-center"
-              >
-                <div>
-                  <h4 className="font-display text-lg font-semibold text-white">
-                    Downloaded NEURO? Let&apos;s create more together.
-                  </h4>
-                  <p className="mt-1 text-xs leading-relaxed text-zinc-300">
-                    Share feedback, suggest a workflow agent, report an issue, or join the NEURO engineering effort.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => scrollToCollabForm("collaborator")}
-                    className="rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 whitespace-nowrap"
-                  >
-                    Become a Collaborator
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollToCollabForm("bug")}
-                    className="rounded-full border border-white/25 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-white/10 whitespace-nowrap"
-                  >
-                    Report a Bug
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </div>
-        </div>
-
-        {/* ========================================================= */}
-        {/* 4. COLLABORATION EXPERIENCE                               */}
-        {/* ========================================================= */}
-        <div
-          id="neuro-collaborate"
-          ref={collabSectionRef}
-          className="mt-28 border-t border-white/10 pt-24 scroll-mt-24"
-        >
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-            <div>
-              <Reveal y={16}>
-                <p className="eyebrow text-sky-300">Open Engineering Community</p>
-                <h3 className="display-xl mt-4 text-[clamp(2.2rem,5vw,3.8rem)] text-white">
-                  LET&apos;S BUILD THE FUTURE TOGETHER.
-                </h3>
-                <p className="mt-5 text-base leading-relaxed text-zinc-300">
-                  &ldquo;NEURO is more than an application. It is an evolving vision. Every idea, contribution, experiment, and improvement helps us make it better.&rdquo;
-                </p>
-              </Reveal>
-
-              <Reveal y={16} delay={0.08}>
-                <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6">
-                  <h4 className="font-display text-lg font-semibold text-white">
-                    Downloaded NEURO? Let&apos;s create more together.
-                  </h4>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-dark">
-                    Become a collaborator and help shape the future of NEURO. Explore ideas, improve features, contribute code, report bugs, suggest enhancements, and build new possibilities alongside HS AI Solutions.
-                  </p>
-
-                  {/* 4 Required Collaboration Actions */}
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <button
-                      type="button"
-                      onClick={() => scrollToCollabForm("collaborator")}
-                      className="inline-flex h-10 items-center justify-center rounded-full bg-white px-5 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 whitespace-nowrap"
-                    >
-                      Become a Collaborator
-                    </button>
-
-                    {release.githubRepoUrl ? (
-                      <a
-                        href={release.githubRepoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 px-5 text-xs font-medium text-white transition-colors hover:border-white/45 hover:bg-white/5 whitespace-nowrap"
-                      >
-                        <span>Contribute on GitHub</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setGithubNotice(
-                            "The dedicated NEURO GitHub repository URL is configurable via NEURO_GITHUB_REPO_URL. You can reach the studio GitHub profile at github.com/25it038-beep or submit your GitHub profile in the collaboration form."
-                          )
-                        }
-                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 px-5 text-xs font-medium text-white transition-colors hover:border-white/45 hover:bg-white/5 whitespace-nowrap"
-                      >
-                        <span>Contribute on GitHub</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => scrollToCollabForm("feature")}
-                      className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-5 text-xs font-medium text-white transition-colors hover:border-white/45 hover:bg-white/5 whitespace-nowrap"
-                    >
-                      Suggest a Feature
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => scrollToCollabForm("bug")}
-                      className="inline-flex h-10 items-center justify-center rounded-full border border-white/20 px-5 text-xs font-medium text-white transition-colors hover:border-white/45 hover:bg-white/5 whitespace-nowrap"
-                    >
-                      Report a Bug
-                    </button>
-                  </div>
-
-                  {githubNotice && (
-                    <div className="mt-4 rounded-xl border border-white/12 bg-black/40 p-3.5 text-xs text-zinc-300">
-                      <p>{githubNotice}</p>
-                      <a
-                        href={release.githubProfileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1 font-medium text-sky-300 underline underline-offset-4 hover:text-white"
-                      >
-                        <span>Visit HS AI Solutions on GitHub (25it038-beep)</span>
-                        <ArrowUpRight className="h-3 w-3" />
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </Reveal>
-            </div>
-
-            <div>
-              <NeuroCollaborationForm
-                activeType={collabType}
-                onTypeChange={setCollabType}
-              />
-            </div>
           </div>
         </div>
       </div>
+
+      {/* Automatic post-download & single-pill collaboration popup */}
+      <NeuroCollaborationModal
+        isOpen={collabModalOpen}
+        onClose={() => setCollabModalOpen(false)}
+        activeType={collabType}
+        onTypeChange={setCollabType}
+        githubRepoUrl={release.githubRepoUrl}
+        triggeredByDownload={triggeredByDownload}
+      />
     </section>
   );
 }

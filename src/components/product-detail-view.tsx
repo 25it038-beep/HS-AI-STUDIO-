@@ -12,9 +12,13 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CollaboratorModal } from "@/components/CollaboratorModal";
 import { DownloadCompanionModal } from "@/components/DownloadCompanionModal";
+import { NeuroCollaborationModal } from "@/components/neuro/NeuroCollaborationModal";
+import { type CollaborationType } from "@/lib/neuro-constants";
 
 export function ProductDetailView({ product }: { product: ProductDetail }) {
   const [collabModalOpen, setCollabModalOpen] = useState(false);
+  const [neuroCollabOpen, setNeuroCollabOpen] = useState(false);
+  const [neuroCollabType, setNeuroCollabType] = useState<CollaborationType>("collaborator");
   const [downloadCompanionOpen, setDownloadCompanionOpen] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [selectedOS, setSelectedOS] = useState<"windows" | "linux">("windows");
@@ -197,13 +201,17 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
                       <span>Download NEURO for Windows</span>
                       <DownloadIcon className="h-4 w-4" />
                     </Link>
-                    <Link
-                      href="/#neuro-collaborate"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNeuroCollabType("collaborator");
+                        setNeuroCollabOpen(true);
+                      }}
                       className="inline-flex h-12 items-center gap-2 rounded-full border border-white/20 px-6 text-sm font-medium text-white transition-colors hover:border-white/45 hover:bg-white/5"
                     >
                       <span>Collaborate on NEURO</span>
                       <ArrowUpRight className="h-4 w-4" />
-                    </Link>
+                    </button>
                   </>
                 ) : product.downloadUrl ? (
                   <>
@@ -682,6 +690,13 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
             : `${product.id}-standalone.zip`
         }
         onOpenCollaboratorModal={() => setCollabModalOpen(true)}
+      />
+
+      <NeuroCollaborationModal
+        isOpen={neuroCollabOpen}
+        onClose={() => setNeuroCollabOpen(false)}
+        activeType={neuroCollabType}
+        onTypeChange={setNeuroCollabType}
       />
     </div>
   );
