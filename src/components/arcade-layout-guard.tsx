@@ -16,7 +16,8 @@ export function ArcadeLayoutGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isFullscreenExperience =
     (pathname?.startsWith("/neuro-arcade") ?? false) ||
-    (pathname?.startsWith("/battle-chess") ?? false);
+    (pathname?.startsWith("/battle-chess") ?? false) ||
+    (pathname?.startsWith("/neuro-racing") ?? false);
 
   if (isFullscreenExperience) {
     return <main>{children}</main>;

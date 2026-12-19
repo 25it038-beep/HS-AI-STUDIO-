@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/journey", label: "Endless Journey" },
   { href: "/neuro-arcade", label: "NEURO ARCADE" },
   { href: "/battle-chess", label: "Battle Chess" },
+  { href: "/neuro-racing", label: "NEURO RACING" },
   { href: PORTFOLIO_URL, label: "Portfolio", external: true },
 ];
 
@@ -88,6 +89,8 @@ export function Nav() {
                       ? "text-cyan-300 hover:text-cyan-200"
                       : l.href === "/battle-chess"
                       ? "text-amber-300 hover:text-amber-200"
+                      : l.href === "/neuro-racing"
+                      ? "text-sky-300 hover:text-sky-200"
                       : "text-white/55 hover:text-white"
                   }`}
                 >
