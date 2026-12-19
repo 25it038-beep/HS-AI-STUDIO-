@@ -864,6 +864,15 @@
   color: var(--cyan);
 }
 
+.neuro-racing-root .nr-chip.is-city {
+  border-color: rgba(255, 204, 110, 0.32);
+}
+
+.neuro-racing-root .nr-chip.is-city:hover,
+.neuro-racing-root .nr-chip.is-city[aria-pressed='true'] {
+  border-color: var(--cyan);
+}
+
 .neuro-racing-root .upgrade-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

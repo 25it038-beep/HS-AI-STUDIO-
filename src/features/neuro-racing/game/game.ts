@@ -235,7 +235,7 @@ export class Game {
   private player: RaceCar
   private opponents: RaceCar[] = []
   private hypercarModel: THREE.Group | null = null
-  private selectedTrack: TrackId = 'neon-city'
+  private selectedTrack: TrackId = 'tokyo'
   private selectedVehicle = VEHICLES[0]
   private upgrades: UpgradeLevels = { ...DEFAULT_UPGRADES }
   private weather: Weather = 'rain'

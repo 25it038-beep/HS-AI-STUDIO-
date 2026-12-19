@@ -121,12 +121,29 @@ export function createRoadTextures(def: TrackDefinition, repeatLength: number): 
   }
 
   // Crisp edge track boundary lines
-  aCtx.fillStyle = def.id === 'neon-city' ? 'rgba(72, 233, 255, 0.78)' : 'rgba(242, 246, 255, 0.85)'
+  const isNeonLine = def.id === 'neon-city' || def.id === 'tokyo'
+  aCtx.fillStyle =
+    def.id === 'tokyo'
+      ? 'rgba(255, 72, 168, 0.8)'
+      : isNeonLine
+        ? 'rgba(72, 233, 255, 0.78)'
+        : def.id === 'dubai'
+          ? 'rgba(244, 200, 96, 0.86)'
+          : 'rgba(242, 246, 255, 0.86)'
   aCtx.fillRect(16, 0, 10, h)
   aCtx.fillRect(w - 26, 0, 10, h)
 
   // Painted center dashed line
-  aCtx.fillStyle = def.id === 'neon-city' ? 'rgba(72, 233, 255, 0.55)' : 'rgba(255, 224, 130, 0.82)'
+  aCtx.fillStyle =
+    def.id === 'tokyo'
+      ? 'rgba(72, 233, 255, 0.65)'
+      : isNeonLine
+        ? 'rgba(72, 233, 255, 0.55)'
+        : def.id === 'new-york'
+          ? 'rgba(255, 204, 52, 0.92)'
+          : def.id === 'paris'
+            ? 'rgba(244, 246, 255, 0.78)'
+            : 'rgba(255, 224, 130, 0.82)'
   aCtx.fillRect(w / 2 - 5, 28, 10, 165)
   aCtx.fillRect(w / 2 - 5, 284, 10, 165)
 
@@ -160,8 +177,24 @@ export function createRoadTextures(def: TrackDefinition, repeatLength: number): 
 
 export function createCurbTexture(def: TrackDefinition, repeatLength: number): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(64, 256)
-  const primary = def.id === 'neon-city' ? '#3be7ff' : '#e83848'
-  const secondary = def.id === 'neon-city' ? '#10182a' : '#f2f5fa'
+  const primary =
+    def.id === 'neon-city'
+      ? '#3be7ff'
+      : def.id === 'tokyo'
+        ? '#ff3f9f'
+        : def.id === 'dubai'
+          ? '#f4c860'
+          : def.id === 'new-york'
+            ? '#ffcf40'
+            : def.id === 'paris'
+              ? '#4b86e8'
+              : '#e83848'
+  const secondary =
+    def.id === 'neon-city' || def.id === 'tokyo'
+      ? '#10182a'
+      : def.id === 'new-york'
+        ? '#1f232c'
+        : '#f2f5fa'
   ctx.fillStyle = primary
   ctx.fillRect(0, 0, 64, 128)
   ctx.fillStyle = secondary
@@ -185,7 +218,17 @@ export function createGroundTexture(def: TrackDefinition): THREE.CanvasTexture {
           ? '#203224'
           : def.id === 'coastal-highway'
             ? '#2c3d2d'
-            : '#0a0f1d'
+            : def.id === 'monaco'
+              ? '#3f454e'
+              : def.id === 'dubai'
+                ? '#786246'
+                : def.id === 'paris'
+                  ? '#383b42'
+                  : def.id === 'new-york'
+                    ? '#181e2b'
+                    : def.id === 'tokyo'
+                      ? '#0e1322'
+                      : '#0a0f1d'
   ctx.fillStyle = base
   ctx.fillRect(0, 0, 256, 256)
   for (let i = 0; i < 3200; i += 1) {
@@ -196,48 +239,107 @@ export function createGroundTexture(def: TrackDefinition): THREE.CanvasTexture {
     ctx.fillStyle = v > 0.5 ? `rgba(255,255,255,${alpha * 0.35})` : `rgba(0,0,0,${alpha})`
     ctx.fillRect(x, y, 2 + rand() * 4, 2 + rand() * 4)
   }
-  if (def.id === 'neon-city') {
-    ctx.strokeStyle = 'rgba(72, 233, 255, 0.08)'
+  if (def.id === 'neon-city' || def.id === 'tokyo') {
+    ctx.strokeStyle = def.id === 'tokyo' ? 'rgba(255, 72, 168, 0.08)' : 'rgba(72, 233, 255, 0.08)'
     ctx.lineWidth = 2
     ctx.strokeRect(1, 1, 254, 254)
     ctx.strokeRect(128, 0, 1, 256)
     ctx.strokeRect(0, 128, 256, 1)
+  } else if (def.id === 'paris') {
+    // subtle cobblestone avenue texture
+    ctx.strokeStyle = 'rgba(22, 20, 28, 0.18)'
+    ctx.lineWidth = 1
+    for (let y = 0; y < 256; y += 16) {
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(256, y)
+      ctx.stroke()
+    }
   }
   return configureTexture(c, 34, 34, true)
 }
 
-export function createBuildingTexture(isNeon: boolean, seed: number): { map: THREE.CanvasTexture; emissiveMap: THREE.CanvasTexture } {
+export type BuildingTheme = 'neon' | 'tokyo' | 'monaco' | 'dubai' | 'new-york' | 'paris' | 'classic'
+
+export function createBuildingTexture(
+  theme: BuildingTheme,
+  seed: number
+): { map: THREE.CanvasTexture; emissiveMap: THREE.CanvasTexture } {
   const rand = seededRand(seed)
   const [albedoC, aCtx] = makeCanvas(256, 512)
   const [emissiveC, eCtx] = makeCanvas(256, 512)
 
-  aCtx.fillStyle = isNeon ? '#0f162a' : '#263042'
+  const baseFill: Record<BuildingTheme, string> = {
+    neon: '#0f162a',
+    tokyo: '#12182b',
+    monaco: '#d7cab6',
+    dubai: '#2a394f',
+    'new-york': '#1c2432',
+    paris: '#c9bba4',
+    classic: '#263042',
+  }
+  const paletteMap: Record<BuildingTheme, string[]> = {
+    neon: ['#4fe8ff', '#ff58c7', '#9df4ff', '#ffd57e'],
+    tokyo: ['#ff5ab8', '#4de8ff', '#fff0b8', '#77ffdf', '#ff7b4a'],
+    monaco: ['#394959', '#4a5c6d', '#ffe0ab', '#2e3a46'],
+    dubai: ['#f4cf7a', '#8fd8ff', '#fff1cf', '#60a8df'],
+    'new-york': ['#ffdf91', '#fff4d6', '#a8d1ff', '#ffbe6b'],
+    paris: ['#ffe5ae', '#ffd384', '#3b3f4a', '#4a4642'],
+    classic: ['#ffdca8', '#cfe4ff', '#ffeec8', '#9ec5ff'],
+  }
+
+  aCtx.fillStyle = baseFill[theme]
   aCtx.fillRect(0, 0, 256, 512)
   eCtx.fillStyle = '#000000'
   eCtx.fillRect(0, 0, 256, 512)
 
-  const palette = isNeon
-    ? ['#4fe8ff', '#ff58c7', '#9df4ff', '#ffd57e']
-    : ['#ffdca8', '#cfe4ff', '#ffeec8', '#9ec5ff']
+  const palette = paletteMap[theme]
 
-  const cols = 8
-  const rows = 24
-  const padX = 6
-  const padY = 5
+  // Haussmann stone cornice bands & mansard roof accent for Paris / Monaco
+  if (theme === 'paris' || theme === 'monaco') {
+    aCtx.fillStyle = theme === 'paris' ? '#2c3442' : '#c96b4d'
+    aCtx.fillRect(0, 0, 256, 48)
+    aCtx.fillStyle = 'rgba(0,0,0,0.16)'
+    for (let y = 120; y < 512; y += 72) {
+      aCtx.fillRect(0, y, 256, 6)
+    }
+  } else if (theme === 'dubai') {
+    // Sleek vertical metallic glass mullions
+    aCtx.fillStyle = 'rgba(180, 215, 250, 0.14)'
+    for (let x = 0; x < 256; x += 16) aCtx.fillRect(x, 0, 2, 512)
+  }
+
+  const cols = theme === 'paris' || theme === 'monaco' ? 6 : 8
+  const rows = theme === 'paris' ? 10 : theme === 'monaco' ? 12 : 24
+  const padX = theme === 'dubai' ? 3 : 6
+  const padY = theme === 'paris' ? 10 : 5
   const cellW = 256 / cols
   const cellH = 512 / rows
-  for (let r = 1; r < rows - 1; r += 1) {
+  const isLightDay = theme === 'monaco'
+
+  for (let r = theme === 'paris' ? 2 : 1; r < rows - 1; r += 1) {
     for (let col = 0; col < cols; col += 1) {
-      const lit = rand() > (isNeon ? 0.56 : 0.65)
-      if (!lit) continue
+      const litChance = theme === 'tokyo' || theme === 'new-york' ? 0.42 : theme === 'paris' ? 0.5 : 0.6
+      const isLit = rand() > litChance
       const color = palette[Math.floor(rand() * palette.length)]
+      const wx = col * cellW + padX
+      const wy = r * cellH + padY
+      const ww = cellW - padX * 2
+      const wh = cellH - padY * 2
+
+      if (theme === 'paris' || theme === 'monaco') {
+        aCtx.fillStyle = isLit ? (isLightDay ? '#364b5e' : color) : '#2a2e38'
+        aCtx.globalAlpha = 0.85
+        aCtx.fillRect(wx, wy, ww, wh)
+      }
+      if (!isLit || isLightDay) continue
       const brightness = 0.55 + rand() * 0.45
       aCtx.fillStyle = color
-      aCtx.globalAlpha = brightness * 0.85
-      aCtx.fillRect(col * cellW + padX, r * cellH + padY, cellW - padX * 2, cellH - padY * 2)
+      aCtx.globalAlpha = brightness * 0.88
+      aCtx.fillRect(wx, wy, ww, wh)
       eCtx.fillStyle = color
       eCtx.globalAlpha = brightness
-      eCtx.fillRect(col * cellW + padX, r * cellH + padY, cellW - padX * 2, cellH - padY * 2)
+      eCtx.fillRect(wx, wy, ww, wh)
     }
   }
   aCtx.globalAlpha = 1
@@ -247,6 +349,50 @@ export function createBuildingTexture(isNeon: boolean, seed: number): { map: THR
     map: configureTexture(albedoC, 1, 1, true),
     emissiveMap: configureTexture(emissiveC, 1, 1, true),
   }
+}
+
+export function createBillboardTexture(city: 'tokyo' | 'new-york' | 'dubai', seed: number): THREE.CanvasTexture {
+  const [c, ctx] = makeCanvas(256, 128)
+  const rand = seededRand(seed)
+  const bg = city === 'tokyo' ? '#09091e' : city === 'new-york' ? '#0c1018' : '#18130a'
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, 256, 128)
+
+  const palettes = {
+    tokyo: ['#ff3da5', '#42ebff', '#ffd54f', '#9bff6e'],
+    'new-york': ['#ffd24c', '#ff4d4d', '#4cd6ff', '#ffffff'],
+    dubai: ['#f4c860', '#ffffff', '#6dd5ff', '#ffbb5c'],
+  }
+  const colors = palettes[city]
+  const c1 = colors[Math.floor(rand() * colors.length)]
+  const c2 = colors[Math.floor(rand() * colors.length)]
+
+  ctx.strokeStyle = c1
+  ctx.lineWidth = 6
+  ctx.strokeRect(4, 4, 248, 120)
+
+  const grad = ctx.createLinearGradient(0, 0, 256, 128)
+  grad.addColorStop(0, c1)
+  grad.addColorStop(1, c2)
+  ctx.fillStyle = grad
+  ctx.font = '900 32px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  const labels = {
+    tokyo: ['SHIBUYA // 07', 'NEURO TOKYO', 'SHUTO EXPRESS', 'AKIBA APEX'],
+    'new-york': ['TIMES SQ', 'MANHATTAN GP', 'BROADWAY', 'MIDTOWN 01'],
+    dubai: ['DOWNTOWN', 'MARINA APEX', 'EMIRATES', 'SKYLINE GP'],
+  }
+  const pool = labels[city]
+  ctx.fillText(pool[Math.floor(rand() * pool.length)], 128, 56)
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '700 14px system-ui, sans-serif'
+  ctx.fillText('HS AI SOLUTIONS', 128, 96)
+
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
 }
 
 export function createSoftGlowTexture(inner: string, outer: string): THREE.CanvasTexture {
@@ -294,11 +440,41 @@ export function buildProceduralEnvironment(
   pmrem.compileEquirectangularShader()
   const envScene = new THREE.Scene()
 
-  const isNight = def.id === 'neon-city'
-  const isSunset = def.id === 'desert-circuit' || def.id === 'coastal-highway'
-  const topColor = isNight ? '#0a1938' : isSunset ? '#253969' : '#1b3563'
-  const midColor = isNight ? '#0d264d' : isSunset ? '#d1784a' : '#7ba0cc'
-  const bottomColor = isNight ? '#05080f' : '#1f232b'
+  const isNight = def.id === 'neon-city' || def.id === 'tokyo' || def.id === 'new-york'
+  const isSunset = def.id === 'desert-circuit' || def.id === 'coastal-highway' || def.id === 'dubai' || def.id === 'paris'
+  const topColor =
+    def.id === 'tokyo'
+      ? '#0b0e26'
+      : def.id === 'dubai'
+        ? '#261d45'
+        : def.id === 'paris'
+          ? '#1e2854'
+          : def.id === 'monaco'
+            ? '#2068b8'
+            : def.id === 'new-york'
+              ? '#0b152a'
+              : isNight
+                ? '#0a1938'
+                : isSunset
+                  ? '#253969'
+                  : '#1b3563'
+  const midColor =
+    def.id === 'tokyo'
+      ? '#21153e'
+      : def.id === 'dubai'
+        ? '#df8d4d'
+        : def.id === 'paris'
+          ? '#c77c72'
+          : def.id === 'monaco'
+            ? '#88c5ed'
+            : def.id === 'new-york'
+              ? '#1e3054'
+              : isNight
+                ? '#0d264d'
+                : isSunset
+                  ? '#d1784a'
+                  : '#7ba0cc'
+  const bottomColor = isNight ? '#05080f' : def.id === 'monaco' ? '#2c4f69' : '#1f232b'
 
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(20, 24, 16),
