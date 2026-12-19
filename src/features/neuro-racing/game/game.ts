@@ -3,6 +3,7 @@ import type { Audio } from '../engine/audio'
 import type { Input } from '../engine/input'
 import type { Renderer } from '../engine/renderer'
 import type { Quality } from '../engine/save'
+import { RaceFx } from './fx'
 import {
   animateCarVisual,
   applyUpgrades,
@@ -18,6 +19,8 @@ import { TrackWorld, type TrackId, type TrackPose, type Weather } from './track'
 export type Mode = 'attract' | 'playing' | 'paused' | 'ended'
 export type RaceMode = 'quick' | 'career' | 'drift' | 'time' | 'free'
 
+export type MapDot = { x: number; z: number; heading: number }
+
 export type RaceTelemetry = {
   speed: number
   rpm: number
@@ -29,6 +32,7 @@ export type RaceTelemetry = {
   time: number
   bestLap: number | null
   boost: number
+  boosting: boolean
   damage: number
   driftScore: number
   driftAngle: number
@@ -41,6 +45,9 @@ export type RaceTelemetry = {
   surface: string
   weather: Weather
   camera: string
+  mapPoints: Array<{ x: number; z: number }>
+  playerDot: MapDot
+  opponentDots: MapDot[]
 }
 
 export type RaceResult = RaceTelemetry & {
@@ -70,8 +77,13 @@ class RaceCar {
   driftAngle = 0
   driftScore = 0
   hitWall = false
+  boosting = false
+  throttle = 0
+  heading = 0
   private wheelSpin = 0
   private suspensionOffset = 0
+  private pitch = 0
+  private roll = 0
   private wasBraking = false
   private readonly wheelBase = 2.8
 
@@ -82,9 +94,8 @@ class RaceCar {
     readonly aiOffset = 0,
     hypercarModel?: THREE.Group | null
   ) {
-    this.visual = createCarVisual(spec, hypercarModel)
+    this.visual = createCarVisual(spec, hypercarModel, !ai)
     this.root = this.visual.root
-    this.root.position.y = 0.08
     this.reset(aiOffset)
   }
 
@@ -99,24 +110,31 @@ class RaceCar {
     this.driftAngle = 0
     this.driftScore = 0
     this.hitWall = false
+    this.boosting = false
+    this.throttle = 0
+    this.pitch = 0
+    this.roll = 0
     this.place(0)
   }
 
   step(dt: number, controls: Controls, weather: Weather, difficulty = 1): void {
     const surfaceGrip =
       this.track.definition.surface === 'wet' || weather === 'rain'
-        ? 0.82
+        ? 0.84
         : this.track.definition.surface === 'gravel'
-          ? 0.72
+          ? 0.74
           : this.track.definition.surface === 'sand'
-            ? 0.54
+            ? 0.62
             : 1
-    const max = this.spec.maxSpeed * (this.ai ? 0.78 + difficulty * 0.055 : 1)
+    const max = this.spec.maxSpeed * (this.ai ? 0.79 + difficulty * 0.055 : 1)
     const throttle = THREE.MathUtils.clamp(controls.throttle, 0, 1)
     const brake = THREE.MathUtils.clamp(controls.brake, 0, 1)
     const handbrake = controls.handbrake
     const boostUse = controls.boost && this.boost > 1 && throttle > 0.1 && !this.ai
-    const engineForce = throttle * this.spec.acceleration * (boostUse ? 1.26 : 1)
+    this.boosting = boostUse
+    this.throttle = throttle
+
+    const engineForce = throttle * this.spec.acceleration * (boostUse ? 1.32 : 1)
     const aeroDrag = this.spec.drag * this.speed * this.speed
     const rolling = this.speed * 0.055
     const brakeForce = brake * this.spec.brake * (this.speed > 2 ? 1 : 0.45)
@@ -126,43 +144,57 @@ class RaceCar {
       this.speed = Math.max(-10, this.speed - brake * 9 * dt)
     }
     this.speed = THREE.MathUtils.clamp(this.speed, -10, max * (1 + this.spec.downforce * this.speed))
-    if (boostUse) this.boost = Math.max(0, this.boost - dt * 25)
-    else this.boost = Math.min(100, this.boost + dt * (this.speed < max * 0.84 ? 5 : 2))
+    if (boostUse) this.boost = Math.max(0, this.boost - dt * 24)
+    else this.boost = Math.min(100, this.boost + dt * (this.speed < max * 0.84 ? 6.5 : 3))
 
-    const speedFactor = THREE.MathUtils.clamp(Math.abs(this.speed) / 38, 0, 1.25)
-    const steerAuthority = (0.11 + speedFactor * 0.24) * this.spec.steering * surfaceGrip
-    const slip = controls.steer * steerAuthority * (handbrake ? 1.8 : 1)
-    const lateralForce = slip * Math.abs(this.speed) * dt * (handbrake ? 0.52 : 0.22)
-    const stability = Math.min(1, dt * (handbrake ? 0.9 : 3.4) * this.spec.grip * surfaceGrip)
+    const speedFactor = THREE.MathUtils.clamp(Math.abs(this.speed) / 36, 0, 1.25)
+    const steerAuthority = (0.12 + speedFactor * 0.25) * this.spec.steering * surfaceGrip
+    const slip = controls.steer * steerAuthority * (handbrake ? 1.85 : 1)
+    const lateralForce = slip * Math.abs(this.speed) * dt * (handbrake ? 0.56 : 0.24)
+    const stability = Math.min(1, dt * (handbrake ? 0.92 : 3.4) * this.spec.grip * surfaceGrip)
     this.lateral += lateralForce
     this.lateral *= 1 - stability
 
-    const maxLateral = Math.max(3.8, this.track.roadWidth * 0.5 - 0.6)
+    const maxLateral = Math.max(3.8, this.track.roadWidth * 0.5 - 0.85)
     this.hitWall = Math.abs(this.lateral) > maxLateral && Math.abs(this.speed) > 10
     if (this.hitWall && !this.ai) {
-      this.damage = Math.min(100, this.damage + Math.abs(this.speed) * 0.06)
+      this.damage = Math.min(100, this.damage + Math.abs(this.speed) * 0.05)
+      this.speed *= 0.97
     }
     this.lateral = THREE.MathUtils.clamp(this.lateral, -maxLateral, maxLateral)
 
     const slipAngle = Math.atan2(this.lateral, Math.max(0.1, Math.abs(this.speed) * this.wheelBase))
-    this.driftAngle = THREE.MathUtils.radToDeg(Math.abs(slipAngle)) + (handbrake ? Math.abs(controls.steer) * 12 : 0)
+    this.driftAngle = THREE.MathUtils.radToDeg(Math.abs(slipAngle)) + (handbrake ? Math.abs(controls.steer) * 14 : 0)
     if (handbrake && Math.abs(this.speed) > 12 && Math.abs(controls.steer) > 0.2) {
-      this.driftScore += Math.abs(this.speed) * (1 + this.driftAngle / 45) * dt
+      this.driftScore += Math.abs(this.speed) * (1 + this.driftAngle / 42) * dt
     }
 
-    this.distance += this.speed * Math.max(0.15, 1 - Math.min(0.45, Math.abs(this.lateral) / 14)) * dt
+    this.distance += this.speed * Math.max(0.2, 1 - Math.min(0.42, Math.abs(this.lateral) / 14)) * dt
     if (this.distance < 0) this.distance += this.track.length
     const pose = this.track.pose(this.distance, this.lateral)
+
+    // Unity-like physical suspension squat, nose dive & cornering body roll
+    const targetPitch = (brake > 0.1 ? 0.032 : 0) - (throttle * 0.018 + (boostUse ? 0.018 : 0))
+    const targetRoll = -controls.steer * Math.min(0.055, Math.abs(this.speed) * 0.00095) * (handbrake ? 1.4 : 1)
+    const onCurb = Math.abs(this.lateral) > maxLateral - 0.45 && Math.abs(this.speed) > 12
+    const curbBump = onCurb ? Math.sin(this.distance * 3.8) * 0.014 : 0
+
+    this.pitch = THREE.MathUtils.damp(this.pitch, targetPitch, 9, dt)
+    this.roll = THREE.MathUtils.damp(this.roll, targetRoll, 9, dt)
     this.suspensionOffset = THREE.MathUtils.damp(
       this.suspensionOffset,
-      -Math.abs(this.speed) * 0.0008 - Math.abs(controls.steer) * 0.014 + (handbrake ? 0.018 : 0),
-      10,
+      -Math.abs(this.speed) * 0.0007 + curbBump,
+      12,
       dt
     )
-    this.rpm = THREE.MathUtils.clamp(1050 + Math.abs(this.speed) * 165 + throttle * 2100, 850, 8600)
-    this.gear = Math.min(
-      this.spec.gears.length,
-      Math.max(1, Math.floor(Math.abs(this.speed) / (max / this.spec.gears.length)) + 1)
+
+    const gearSpan = Math.max(10, max / this.spec.gears.length)
+    this.gear = Math.min(this.spec.gears.length, Math.max(1, Math.floor(Math.abs(this.speed) / gearSpan) + 1))
+    const gearProgress = (Math.abs(this.speed) % gearSpan) / gearSpan
+    this.rpm = THREE.MathUtils.clamp(
+      1400 + gearProgress * 6400 + throttle * 650 + (boostUse ? 450 : 0),
+      950,
+      8600
     )
     this.wheelSpin = this.speed / 0.38
     this.wasBraking = brake > 0.1 || handbrake
@@ -173,6 +205,8 @@ class RaceCar {
         steer: controls.steer,
         wheelSpin: this.wheelSpin,
         suspensionOffset: this.suspensionOffset,
+        pitch: this.pitch,
+        roll: this.roll,
         braking: this.wasBraking,
         throttle,
         boost: boostUse,
@@ -184,10 +218,9 @@ class RaceCar {
   private place(poseOrTime: TrackPose | number): void {
     const pose = typeof poseOrTime === 'number' ? this.track.pose(this.distance, this.lateral) : poseOrTime
     this.root.position.copy(pose.position)
-    this.root.position.y += 0.02
-    const heading = Math.atan2(pose.tangent.x, pose.tangent.z)
-    this.root.rotation.set(0, heading, 0)
-    this.root.rotation.z = THREE.MathUtils.clamp(this.lateral * -0.02, -0.12, 0.12)
+    this.root.position.y += 0.01
+    this.heading = Math.atan2(pose.tangent.x, pose.tangent.z)
+    this.root.rotation.set(0, this.heading, 0)
   }
 }
 
@@ -195,8 +228,10 @@ export class Game {
   mode: Mode = 'attract'
   raceMode: RaceMode = 'quick'
   reducedMotion = false
+  showroom = false
   private readonly cameraObject = new THREE.PerspectiveCamera(62, 1, 0.1, 700)
   private track: TrackWorld
+  private fx: RaceFx
   private player: RaceCar
   private opponents: RaceCar[] = []
   private hypercarModel: THREE.Group | null = null
@@ -222,7 +257,9 @@ export class Game {
     private readonly audio: Audio,
     private readonly hooks: GameHooks
   ) {
-    this.track = new TrackWorld(this.selectedTrack, renderer.shadowMapSize)
+    this.track = new TrackWorld(this.selectedTrack, renderer.shadowMapSize, renderer.gl)
+    this.fx = new RaceFx()
+    this.track.scene.add(this.fx.group)
     this.player = new RaceCar(this.track, this.selectedVehicle)
     this.buildOpponents()
     this.track.scene.add(this.player.root, ...this.opponents.map((c) => c.root))
@@ -241,6 +278,10 @@ export class Game {
     return this.selectedVehicle
   }
 
+  setShowroom(active: boolean): void {
+    this.showroom = active
+  }
+
   setHypercarModel(model: THREE.Group | null): void {
     this.hypercarModel = model
     if (!model) return
@@ -257,6 +298,7 @@ export class Game {
       next.damage = prev.damage
       next.driftAngle = prev.driftAngle
       next.driftScore = prev.driftScore
+      next.heading = prev.heading
       next.root.position.copy(prev.root.position)
       next.root.rotation.copy(prev.root.rotation)
       this.player = next
@@ -265,6 +307,7 @@ export class Game {
   }
 
   start(mode: RaceMode = 'quick'): void {
+    this.showroom = false
     this.raceMode = mode
     this.mode = 'playing'
     this.elapsed = 0
@@ -279,7 +322,7 @@ export class Game {
     this.player.reset(0)
     this.opponents.forEach((car, i) => {
       car.spec = VEHICLES[(i + 1) % VEHICLES.length]
-      car.reset(-3.5 - i * 3.2)
+      car.reset(-5.5 - i * 4.5)
       car.speed = 0
     })
     this.input.endFrame()
@@ -294,6 +337,7 @@ export class Game {
     if (this.mode === 'playing') {
       this.mode = 'paused'
       this.audio.setSkidding(false)
+      this.audio.updateEngine(1000, 0, false, false)
     }
   }
 
@@ -306,6 +350,7 @@ export class Game {
 
   toTitle(): void {
     this.mode = 'attract'
+    this.showroom = false
     this.result = undefined
     this.audio.stopMusic()
   }
@@ -316,9 +361,12 @@ export class Game {
 
   setTrack(id: TrackId): void {
     if (this.mode === 'playing') return
+    this.fx.dispose()
     this.track.dispose()
     this.selectedTrack = id
-    this.track = new TrackWorld(id, this.renderer.shadowMapSize)
+    this.track = new TrackWorld(id, this.renderer.shadowMapSize, this.renderer.gl)
+    this.fx = new RaceFx()
+    this.track.scene.add(this.fx.group)
     this.player = new RaceCar(
       this.track,
       applyUpgrades(this.selectedVehicle, this.upgrades),
@@ -360,9 +408,14 @@ export class Game {
     this.time += dt
     if (this.input.consume('camera')) this.cycleCamera()
     if (this.input.consume('interact')) this.resetVehicle()
-    if (this.mode !== 'playing') return
+    if (this.mode !== 'playing') {
+      this.audio.updateEngine(1000, 0, false, false)
+      return
+    }
+    this.track.updateStartLights(this.countdown, true)
     if (this.countdown > 0) {
       this.countdown = Math.max(0, this.countdown - dt)
+      this.audio.updateEngine(2200 + Math.sin(this.time * 12) * 350, 0.35, true, false)
       return
     }
     this.elapsed += dt
@@ -375,31 +428,58 @@ export class Game {
       boost: this.input.held('sprint'),
     }
     this.player.step(dt, controls, this.weather)
+    this.audio.updateEngine(this.player.rpm, this.player.throttle, true, this.player.boosting)
+
     if (this.player.gear !== this.lastGear) {
       if (this.player.gear > this.lastGear && Math.abs(this.player.speed) > 8) {
         this.audio.playGearShift()
       }
       this.lastGear = this.player.gear
     }
-    if (this.player.hitWall) {
-      this.audio.playCollision()
-    }
+
+    const pose = this.track.pose(this.player.distance, this.player.lateral)
+    const backDir = pose.tangent.clone().multiplyScalar(-1)
+    const leftRear = this.player.root.position.clone().addScaledVector(pose.normal, -0.95).addScaledVector(pose.tangent, -1.5)
+    const rightRear = this.player.root.position.clone().addScaledVector(pose.normal, 0.95).addScaledVector(pose.tangent, -1.5)
+
     const skidding = controls.handbrake && Math.abs(this.player.speed) > 12 && Math.abs(controls.steer) > 0.15
     this.audio.setSkidding(skidding)
 
-    const difficulty = this.raceMode === 'career' ? 1.15 : 1
+    if (skidding) {
+      this.fx.emitSmoke(leftRear, backDir, this.player.speed, 1)
+      this.fx.emitSmoke(rightRear, backDir, this.player.speed, 1)
+      this.fx.emitSparks(this.player.lateral >= 0 ? rightRear : leftRear, backDir, 2)
+    } else if ((this.weather === 'rain' || this.track.definition.surface === 'wet') && Math.abs(this.player.speed) > 22) {
+      this.fx.emitSmoke(leftRear, backDir, this.player.speed, 1)
+      this.fx.emitSmoke(rightRear, backDir, this.player.speed, 1)
+    }
+
+    if (this.player.hitWall) {
+      this.audio.playCollision()
+      const sideOrigin = this.player.lateral > 0 ? rightRear : leftRear
+      this.fx.emitSparks(sideOrigin, backDir, 5)
+    }
+
+    // Competitive pack AI with smooth lane weaving and subtle rubber-banding
+    const difficulty = this.raceMode === 'career' ? 1.15 : 1.0
     for (const [i, car] of this.opponents.entries()) {
-      const desired = 0.76 + i * 0.008
+      const gap = this.player.distance - car.distance
+      const catchup = THREE.MathUtils.clamp(gap * 0.004, -0.1, 0.14)
+      const desired = 0.78 + i * 0.015 + catchup
       const target = this.player.spec.maxSpeed * desired
+      const laneTarget = Math.sin(this.elapsed * 0.48 + i * 1.4) * 2.4
+      const steerToLane = THREE.MathUtils.clamp((laneTarget - car.lateral) * 0.18, -0.45, 0.45)
       const aiControls: Controls = {
-        steer: Math.sin(this.elapsed * 0.7 + i) * 0.1,
-        throttle: car.speed < target ? 0.92 : 0.18,
-        brake: car.speed > target * 1.04 ? 0.25 : 0,
+        steer: steerToLane,
+        throttle: car.speed < target ? 0.94 : 0.2,
+        brake: car.speed > target * 1.06 ? 0.28 : 0,
         handbrake: false,
         boost: false,
       }
       car.step(dt, aiControls, this.weather, difficulty)
     }
+
+    this.fx.update(dt)
     this.updateLapState()
     if (this.raceMode !== 'free' && this.player.distance >= this.track.length * this.track.definition.laps) {
       this.finish(true)
@@ -408,8 +488,9 @@ export class Game {
 
   render(_alpha: number, frameSeconds: number): void {
     this.time += frameSeconds
-    this.track.update(frameSeconds, this.weather)
-    if (this.mode === 'attract') this.renderAttract()
+    this.track.update(frameSeconds, this.weather, this.player.root.position)
+    if (this.showroom) this.renderShowroom()
+    else if (this.mode === 'attract') this.renderAttract()
     else this.renderRaceCamera(frameSeconds)
     this.renderer.render(this.track.scene, this.cameraObject)
   }
@@ -429,6 +510,7 @@ export class Game {
       time: this.elapsed,
       bestLap: this.bestLap,
       boost: Math.round(this.player.boost),
+      boosting: this.player.boosting,
       damage: Math.round(this.player.damage),
       driftScore: Math.round(this.player.driftScore),
       driftAngle: Math.round(this.player.driftAngle),
@@ -441,11 +523,16 @@ export class Game {
       surface: this.track.definition.surface.toUpperCase(),
       weather: this.weather,
       camera: this.cameraNames[this.cameraIndex],
+      mapPoints: this.track.mapPoints,
+      playerDot: { x: this.player.root.position.x, z: this.player.root.position.z, heading: this.player.heading },
+      opponentDots: this.opponents.map((o) => ({ x: o.root.position.x, z: o.root.position.z, heading: o.heading })),
     }
   }
 
   dispose(): void {
     this.audio.setSkidding(false)
+    this.audio.updateEngine(1000, 0, false, false)
+    this.fx.dispose()
     this.track.dispose()
   }
 
@@ -453,6 +540,7 @@ export class Game {
     if (this.mode === 'ended') return
     this.mode = 'ended'
     this.audio.setSkidding(false)
+    this.audio.updateEngine(1000, 0, false, false)
     const t = this.telemetry()
     const score = Math.max(
       0,
@@ -467,7 +555,7 @@ export class Game {
     const lap = Math.floor(this.player.distance / this.track.length) + 1
     const within = ((this.player.distance % this.track.length) + this.track.length) % this.track.length
     this.track.checkpointDistances.forEach((d, i) => {
-      if (within >= d - 1.2 && within <= d + 1.2) this.passedCheckpoints.add(i)
+      if (within >= d - 1.5 && within <= d + 1.5) this.passedCheckpoints.add(i)
     })
     if (lap > this.lastLap) {
       if (this.passedCheckpoints.size >= this.track.checkpointDistances.length) {
@@ -483,15 +571,26 @@ export class Game {
   private buildOpponents(): void {
     this.opponents = Array.from(
       { length: 5 },
-      (_, i) => new RaceCar(this.track, VEHICLES[(i + 1) % VEHICLES.length], true, i % 2 ? 2.1 : -2.1)
+      (_, i) => new RaceCar(this.track, VEHICLES[(i + 1) % VEHICLES.length], true, i % 2 ? 2.4 : -2.4)
     )
   }
 
   private renderAttract(): void {
-    const p = this.track.pose(0, 0).position
-    const t = this.time * 0.18
-    this.cameraObject.position.set(p.x + Math.sin(t) * 8.5, 2.8 + Math.sin(t * 0.5) * 0.35, p.z + Math.cos(t) * 8.5)
+    const p = this.player.root.position
+    const t = this.time * 0.22
+    this.cameraObject.position.set(p.x + Math.sin(t) * 7.8, 2.35 + Math.sin(t * 0.5) * 0.25, p.z + Math.cos(t) * 7.8)
     this.cameraObject.lookAt(p.x, 0.72, p.z)
+    this.cameraObject.fov = 52
+    this.cameraObject.updateProjectionMatrix()
+  }
+
+  private renderShowroom(): void {
+    const p = this.player.root.position
+    const t = this.time * 0.45
+    this.cameraObject.position.set(p.x + Math.sin(t) * 5.8, 1.75, p.z + Math.cos(t) * 5.8)
+    this.cameraObject.lookAt(p.x, 0.65, p.z)
+    this.cameraObject.fov = 46
+    this.cameraObject.updateProjectionMatrix()
   }
 
   private renderRaceCamera(dt: number): void {
@@ -501,44 +600,61 @@ export class Game {
     const normal = pose.normal
     let wanted = new THREE.Vector3()
     const target = pos.clone()
-    target.y += 0.65
+    target.y += 0.72
+
+    const boostPull = this.player.boosting ? 1.15 : 0
+    const driftSwing = this.input.move.x * Math.min(0.85, this.player.driftAngle * 0.025)
+
     if (this.cameraIndex === 0) {
-      wanted = pos.clone().addScaledVector(tangent, -8).addScaledVector(normal, 0.2)
-      wanted.y += 3.3
-      target.addScaledVector(tangent, 5)
+      wanted = pos
+        .clone()
+        .addScaledVector(tangent, -(7.6 + boostPull))
+        .addScaledVector(normal, -driftSwing)
+      wanted.y += 2.95
+      target.addScaledVector(tangent, 5.5)
       target.y += 0.35
     } else if (this.cameraIndex === 1) {
-      wanted = pos.clone().addScaledVector(tangent, -4.6)
-      wanted.y += 2.1
-      target.addScaledVector(tangent, 5)
-      target.y += 0.45
+      wanted = pos
+        .clone()
+        .addScaledVector(tangent, -(4.5 + boostPull * 0.5))
+        .addScaledVector(normal, -driftSwing * 0.5)
+      wanted.y += 1.95
+      target.addScaledVector(tangent, 5.5)
+      target.y += 0.4
     } else if (this.cameraIndex === 2) {
-      wanted = pos.clone().addScaledVector(tangent, -0.15)
-      wanted.y += 1.18
-      target.addScaledVector(tangent, 12)
-      target.y += 0.15
+      wanted = pos.clone().addScaledVector(tangent, 0.15)
+      wanted.y += 1.15
+      target.addScaledVector(tangent, 14)
+      target.y += 0.12
     } else if (this.cameraIndex === 3) {
       wanted = pos.clone().addScaledVector(tangent, 0.45)
-      wanted.y += 0.9
+      wanted.y += 0.92
       target.addScaledVector(tangent, 18)
-      target.y += 0.4
+      target.y += 0.38
     } else {
-      const replay = this.track.pose(this.player.distance - 18)
-      wanted = replay.position.clone().addScaledVector(replay.normal, 5)
+      const replay = this.track.pose(this.player.distance - 16)
+      wanted = replay.position.clone().addScaledVector(replay.normal, 5.2)
       wanted.y += 2.8
       target.copy(pos)
-      target.y += 0.35
+      target.y += 0.38
     }
-    const k = 1 - Math.exp(-dt * (this.cameraIndex >= 2 ? 15 : 7))
+
+    const k = 1 - Math.exp(-dt * (this.cameraIndex >= 2 ? 16 : 8.5))
     this.cameraObject.position.lerp(wanted, k)
     this.cameraObject.lookAt(target)
-    const shake = this.reducedMotion ? 0 : Math.min(0.06, Math.abs(this.player.speed) * 0.0005)
+
+    const shake = this.reducedMotion
+      ? 0
+      : Math.min(0.08, Math.abs(this.player.speed) * 0.0005 + (this.player.boosting ? 0.025 : 0) + (this.player.hitWall ? 0.07 : 0))
     if (shake > 0) {
-      this.cameraObject.position.x += Math.sin(this.time * 38) * shake
-      this.cameraObject.position.y += Math.cos(this.time * 31) * shake * 0.6
+      this.cameraObject.position.x += Math.sin(this.time * 42) * shake
+      this.cameraObject.position.y += Math.cos(this.time * 34) * shake * 0.6
     }
+
     const targetFov =
-      (this.cameraIndex === 2 || this.cameraIndex === 3 ? 72 : 62) + Math.min(14, Math.abs(this.player.speed) * 0.12)
+      (this.cameraIndex === 2 || this.cameraIndex === 3 ? 72 : 60) +
+      Math.min(14, Math.abs(this.player.speed) * 0.12) +
+      (this.player.boosting ? 7 : 0)
     this.cameraObject.fov = THREE.MathUtils.damp(this.cameraObject.fov, targetFov, 7, dt)
     this.cameraObject.updateProjectionMatrix()
   }

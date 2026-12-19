@@ -3,7 +3,7 @@ import type { I18n } from '../engine/i18n'
 import type { Input } from '../engine/input'
 import type { Quality, SaveData, SaveStore } from '../engine/save'
 import type { RaceMode, RaceResult, RaceTelemetry } from '../game/game'
-import { TRACKS, type TrackId } from '../game/track'
+import { TRACKS, type TrackId, type Weather } from '../game/track'
 import { VEHICLES, classLabel } from '../game/vehicles'
 
 export type Screen = 'boot' | 'title' | 'hud' | 'pause' | 'settings' | 'garage' | 'results' | 'notice'
@@ -17,6 +17,8 @@ export type UiActions = {
   exit?(): void
   selectVehicle?(id: string): void
   selectTrack?(id: TrackId): void
+  selectWeather?(weather: Weather): void
+  onScreenChange?(screen: Screen): void
   settings(patch: Partial<SaveData>): void
 }
 
@@ -27,6 +29,7 @@ export class Ui {
   private lastMethod = ''
   private selectedVehicleId = VEHICLES[0].id
   private selectedTrackId: TrackId = TRACKS[0].id
+  private selectedWeather: Weather = 'rain'
   private readonly stack: Screen[] = []
   private readonly cleanups: Array<() => void> = []
 
@@ -116,8 +119,101 @@ export class Ui {
     if (boost) boost.style.width = `${telemetry.boost}%`
     const damage = this.root.querySelector<HTMLElement>('[data-slot="damage-bar"]')
     if (damage) damage.style.width = `${Math.max(0, 100 - telemetry.damage)}%`
-    this.root.querySelector<HTMLElement>('.race-hud')?.classList.toggle('is-racing', telemetry.phase === 'racing')
-    this.root.querySelector<HTMLElement>('.race-hud')?.classList.toggle('is-finished', telemetry.phase === 'finished')
+
+    // Animated 8-segment RPM tachometer LEDs (cyan -> amber -> redline)
+    const rpmBars = this.root.querySelectorAll<HTMLElement>('.rpm-readout i b')
+    const rpmRatio = Math.max(0, Math.min(1, (telemetry.rpm - 1000) / 7400))
+    const activeBars = Math.round(rpmRatio * rpmBars.length)
+    rpmBars.forEach((bar, idx) => {
+      const lit = idx < activeBars
+      bar.classList.toggle('is-lit', lit)
+      bar.classList.toggle('is-redline', lit && idx >= rpmBars.length - 2)
+    })
+
+    // Live nitro boost + high-speed vignette intensity
+    const hudEl = this.root.querySelector<HTMLElement>('.race-hud')
+    if (hudEl) {
+      hudEl.classList.toggle('is-racing', telemetry.phase === 'racing')
+      hudEl.classList.toggle('is-finished', telemetry.phase === 'finished')
+      hudEl.classList.toggle('is-boosting', telemetry.boosting)
+      hudEl.classList.toggle('is-fast', telemetry.speed > 200)
+    }
+
+    this.drawMinimap(telemetry)
+  }
+
+  private drawMinimap(telemetry: RaceTelemetry): void {
+    const canvas = this.root.querySelector<HTMLCanvasElement>('.nr-minimap')
+    if (!canvas || telemetry.mapPoints.length < 2) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const w = canvas.width
+    const h = canvas.height
+    ctx.clearRect(0, 0, w, h)
+
+    let minX = Infinity
+    let maxX = -Infinity
+    let minZ = Infinity
+    let maxZ = -Infinity
+    for (const pt of telemetry.mapPoints) {
+      if (pt.x < minX) minX = pt.x
+      if (pt.x > maxX) maxX = pt.x
+      if (pt.z < minZ) minZ = pt.z
+      if (pt.z > maxZ) maxZ = pt.z
+    }
+    const pad = 16
+    const spanX = Math.max(1, maxX - minX)
+    const spanZ = Math.max(1, maxZ - minZ)
+    const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ)
+    const offsetX = (w - spanX * scale) * 0.5 - minX * scale
+    const offsetZ = (h - spanZ * scale) * 0.5 - minZ * scale
+    const sx = (x: number) => x * scale + offsetX
+    const sz = (z: number) => z * scale + offsetZ
+
+    // Track outline glow
+    ctx.beginPath()
+    telemetry.mapPoints.forEach((pt, i) => {
+      if (i === 0) ctx.moveTo(sx(pt.x), sz(pt.z))
+      else ctx.lineTo(sx(pt.x), sz(pt.z))
+    })
+    ctx.closePath()
+    ctx.strokeStyle = 'rgba(130, 170, 215, 0.35)'
+    ctx.lineWidth = 7
+    ctx.lineJoin = 'round'
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(235, 245, 255, 0.85)'
+    ctx.lineWidth = 2.2
+    ctx.stroke()
+
+    // Start/Finish marker dot
+    const startPt = telemetry.mapPoints[0]
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(sx(startPt.x) - 3, sz(startPt.z) - 3, 6, 6)
+
+    // Opponent dots
+    ctx.fillStyle = '#ff9c38'
+    for (const op of telemetry.opponentDots) {
+      ctx.beginPath()
+      ctx.arc(sx(op.x), sz(op.z), 3.3, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // Player chevron arrow
+    const px = sx(telemetry.playerDot.x)
+    const pz = sz(telemetry.playerDot.z)
+    ctx.save()
+    ctx.translate(px, pz)
+    ctx.rotate(Math.atan2(Math.sin(telemetry.playerDot.heading), Math.cos(telemetry.playerDot.heading)))
+    ctx.beginPath()
+    ctx.moveTo(0, 6.5)
+    ctx.lineTo(-4.5, -4.5)
+    ctx.lineTo(4.5, -4.5)
+    ctx.closePath()
+    ctx.fillStyle = '#55e9ff'
+    ctx.shadowColor = '#55e9ff'
+    ctx.shadowBlur = 8
+    ctx.fill()
+    ctx.restore()
   }
 
   showResults(result: RaceResult): void {
@@ -172,6 +268,7 @@ export class Ui {
       el.setAttribute('aria-hidden', String(!active))
     }
     this.root.dataset.activeScreen = screen
+    this.actions.onScreenChange?.(screen)
     requestAnimationFrame(() => {
       const first = this.navItems()[0]
       if (first && this.input.method !== 'touch') first.focus({ preventScroll: true })
@@ -180,7 +277,7 @@ export class Ui {
 
   private onClick(e: MouseEvent): void {
     const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
-      '[data-action], [data-vehicle], [data-track], .toggle, .seg button'
+      '[data-action], [data-vehicle], [data-track], [data-weather], .toggle, .seg button'
     )
     if (!target) return
     this.audio.unlock()
@@ -194,6 +291,13 @@ export class Ui {
     if (target.dataset.track) {
       this.selectedTrackId = target.dataset.track as TrackId
       this.actions.selectTrack?.(this.selectedTrackId)
+      this.refreshGarage()
+      this.audio.play('ui')
+      return
+    }
+    if (target.dataset.weather) {
+      this.selectedWeather = target.dataset.weather as Weather
+      this.actions.selectWeather?.(this.selectedWeather)
       this.refreshGarage()
       this.audio.play('ui')
       return
@@ -323,6 +427,9 @@ export class Ui {
     for (const btn of this.root.querySelectorAll<HTMLButtonElement>('[data-track]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.track === track.id))
     }
+    for (const btn of this.root.querySelectorAll<HTMLButtonElement>('[data-weather]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.weather === this.selectedWeather))
+    }
   }
 
   private template(): string {
@@ -338,14 +445,20 @@ export class Ui {
       (t) =>
         `<button data-nav type="button" class="nr-chip" data-track="${t.id}" aria-pressed="${t.id === this.selectedTrackId}"><span>${t.name}</span><small>${t.surface.toUpperCase()}</small></button>`
     ).join('')
+    const weatherChips = (['clear', 'rain', 'fog', 'sunset'] as Weather[])
+      .map(
+        (w) =>
+          `<button data-nav type="button" class="nr-chip" data-weather="${w}" aria-pressed="${w === this.selectedWeather}"><span>${w.toUpperCase()}</span></button>`
+      )
+      .join('')
 
     return `
 <section class="screen boot-screen is-active" data-screen="boot"><div class="boot-mark">NR<span>//</span></div><div class="boot-logo" data-i18n="game.title"></div><div class="boot-bar"><i></i></div><div class="boot-label" data-i18n="boot.loading"></div></section>
-<section class="screen title-screen" data-screen="title"><div class="title-grid"></div><div class="title-glow"></div><button type="button" class="nr-exit-pill" data-action="exit">← HS AI SOLUTIONS</button><div class="title-copy"><div class="brand-line"><span>HS AI SOLUTIONS</span><i></i><span>DRIVE SYSTEM / 01</span></div><h1 data-i18n="game.title"></h1><p class="tagline" data-i18n="game.tagline"></p><div class="title-rule"></div><nav class="main-menu"><button data-nav data-action="play" data-mode="quick" class="menu-btn primary"><b>01</b><span data-i18n="menu.start"></span><em>↗</em></button><button data-nav data-action="play" data-mode="career" class="menu-btn"><b>02</b><span data-i18n="menu.career"></span><em>↗</em></button><button data-nav data-action="play" data-mode="time" class="menu-btn"><b>03</b><span data-i18n="menu.time"></span><em>↗</em></button><button data-nav data-action="play" data-mode="drift" class="menu-btn"><b>04</b><span data-i18n="menu.drift"></span><em>↗</em></button><button data-nav data-action="garage" class="menu-btn"><b>05</b><span data-i18n="menu.garage"></span><em>↗</em></button></nav><div class="secondary-menu"><button data-nav data-action="play" data-mode="free" data-i18n="menu.free"></button><button data-nav data-action="notice" data-i18n="menu.multiplayer"></button><button data-nav data-action="settings" data-i18n="menu.settings"></button></div></div><div class="title-telemetry"><span data-i18n="menu.featured"></span><b data-slot="featured-track-name">NEON CITY</b><small data-slot="featured-track-meta">WET / 03 LAPS / MIDNIGHT / SECTOR 07</small><div class="telemetry-line"><i></i><i></i><i></i><i></i><i></i></div></div><footer class="bottom-bar"><div class="prompts"></div><small data-i18n="credits.developer"></small><small>v0.1 / BUILD 001</small></footer></section>
-<section class="screen race-hud" data-screen="hud"><div class="hud-vignette"></div><div class="hud-top"><div><span class="eyebrow" data-i18n="hud.track"></span><b data-slot="track"></b><small data-slot="track-subtitle"></small></div><div class="hud-center"><span class="countdown" data-slot="countdown"></span><span data-slot="camera"></span></div><div class="hud-right"><span class="eyebrow" data-i18n="hud.position"></span><b data-slot="position"></b><span class="lap-pill"><span data-i18n="hud.lap"></span> <b data-slot="lap"></b></span></div></div><div class="speed-readout"><span data-slot="speed">000</span><small>KM/H</small></div><div class="rpm-readout"><span data-slot="rpm"></span><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i></div><div class="gear-readout"><span data-slot="gear">1</span><small>GEAR</small></div><div class="race-stats"><div><span data-i18n="hud.time"></span><b data-slot="timer">00:00.0</b></div><div><span data-i18n="hud.car"></span><b data-slot="car"></b><small data-slot="class"></small></div><div><span data-i18n="hud.surface"></span><b data-slot="surface"></b><small data-slot="weather"></small></div></div><div class="boost-card"><span>BOOST</span><i><b data-slot="boost-bar"></b></i><small>SHIFT / <kbd>SPACE</kbd></small></div><div class="damage-card"><span>INTEGRITY</span><i><b data-slot="damage-bar"></b></i></div><div class="drift-card"><span>DRIFT SCORE</span><b data-slot="drift-score">0</b><small data-slot="drift-angle">0° ANGLE</small></div><button class="pause-button" data-action="pause" data-i18n-label="touch.pause">Ⅱ</button><div class="touch"><div class="touch-stick"><i></i></div><button class="touch-btn touch-handbrake" data-touch="jump" data-i18n="touch.handbrake"></button><button class="touch-btn touch-boost" data-touch="sprint" data-i18n="touch.boost"></button><button class="touch-btn touch-camera" data-touch="camera" data-i18n="touch.camera"></button></div></section>
+<section class="screen title-screen" data-screen="title"><div class="title-grid"></div><div class="title-glow"></div><button type="button" class="nr-exit-pill" data-action="exit">← HS AI SOLUTIONS</button><div class="title-copy"><div class="brand-line"><span>HS AI SOLUTIONS</span><i></i><span>DRIVE SYSTEM / 01</span></div><h1 data-i18n="game.title"></h1><p class="tagline" data-i18n="game.tagline"></p><div class="title-rule"></div><nav class="main-menu"><button data-nav data-action="play" data-mode="quick" class="menu-btn primary"><b>01</b><span data-i18n="menu.start"></span><em>↗</em></button><button data-nav data-action="play" data-mode="career" class="menu-btn"><b>02</b><span data-i18n="menu.career"></span><em>↗</em></button><button data-nav data-action="play" data-mode="time" class="menu-btn"><b>03</b><span data-i18n="menu.time"></span><em>↗</em></button><button data-nav data-action="play" data-mode="drift" class="menu-btn"><b>04</b><span data-i18n="menu.drift"></span><em>↗</em></button><button data-nav data-action="garage" class="menu-btn"><b>05</b><span data-i18n="menu.garage"></span><em>↗</em></button></nav><div class="secondary-menu"><button data-nav data-action="play" data-mode="free" data-i18n="menu.free"></button><button data-nav data-action="notice" data-i18n="menu.multiplayer"></button><button data-nav data-action="settings" data-i18n="menu.settings"></button></div></div><div class="title-telemetry"><span data-i18n="menu.featured"></span><b data-slot="featured-track-name">NEON CITY</b><small data-slot="featured-track-meta">WET / 03 LAPS / MIDNIGHT / SECTOR 07</small><div class="telemetry-line"><i></i><i></i><i></i><i></i><i></i></div></div><footer class="bottom-bar"><div class="prompts"></div><small data-i18n="credits.developer"></small><small>v0.2 / HDRP EDITION</small></footer></section>
+<section class="screen race-hud" data-screen="hud"><div class="hud-vignette"></div><div class="nr-speed-vignette"></div><div class="hud-top"><div><span class="eyebrow" data-i18n="hud.track"></span><b data-slot="track"></b><small data-slot="track-subtitle"></small></div><div class="hud-center"><span class="countdown" data-slot="countdown"></span><span data-slot="camera"></span></div><div class="hud-right"><span class="eyebrow" data-i18n="hud.position"></span><b data-slot="position"></b><span class="lap-pill"><span data-i18n="hud.lap"></span> <b data-slot="lap"></b></span></div></div><canvas class="nr-minimap" width="154" height="154"></canvas><div class="speed-readout"><span data-slot="speed">000</span><small>KM/H</small></div><div class="rpm-readout"><span data-slot="rpm"></span><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i></div><div class="gear-readout"><span data-slot="gear">1</span><small>GEAR</small></div><div class="race-stats"><div><span data-i18n="hud.time"></span><b data-slot="timer">00:00.0</b></div><div><span data-i18n="hud.car"></span><b data-slot="car"></b><small data-slot="class"></small></div><div><span data-i18n="hud.surface"></span><b data-slot="surface"></b><small data-slot="weather"></small></div></div><div class="boost-card"><span>BOOST</span><i><b data-slot="boost-bar"></b></i><small>SHIFT / <kbd>SPACE</kbd></small></div><div class="damage-card"><span>INTEGRITY</span><i><b data-slot="damage-bar"></b></i></div><div class="drift-card"><span>DRIFT SCORE</span><b data-slot="drift-score">0</b><small data-slot="drift-angle">0° ANGLE</small></div><button class="pause-button" data-action="pause" data-i18n-label="touch.pause">Ⅱ</button><div class="touch"><div class="touch-stick"><i></i></div><button class="touch-btn touch-handbrake" data-touch="jump" data-i18n="touch.handbrake"></button><button class="touch-btn touch-boost" data-touch="sprint" data-i18n="touch.boost"></button><button class="touch-btn touch-camera" data-touch="camera" data-i18n="touch.camera"></button></div></section>
 <section class="screen modal-screen" data-screen="pause"><div class="modal-card"><span class="eyebrow">NEURO RACING / RUN CONTROL</span><h2 data-i18n="pause.title"></h2><button data-nav data-action="resume" class="menu-btn primary"><b>01</b><span data-i18n="menu.continue"></span><em>↗</em></button><button data-nav data-action="restart" class="menu-btn"><b>02</b><span data-i18n="menu.restart"></span><em>↗</em></button><button data-nav data-action="settings" class="menu-btn"><b>03</b><span data-i18n="menu.settings"></span><em>↗</em></button><button data-nav data-action="quit" class="menu-btn"><b>04</b><span data-i18n="menu.quit"></span><em>↗</em></button><button data-nav data-action="exit" class="menu-btn"><b>←</b><span>Exit to HS AI Solutions</span><em>↗</em></button></div></section>
 <section class="screen modal-screen" data-screen="settings"><div class="modal-card wide"><span class="eyebrow">NEURO RACING / SYSTEM</span><h2 data-i18n="settings.title"></h2><div class="settings-grid"><fieldset><legend data-i18n="settings.audio"></legend>${range('musicVolume', 'settings.music', 0, 1, 0.05)}${range('sfxVolume', 'settings.sfx', 0, 1, 0.05)}${toggle('muted', 'settings.mute')}</fieldset><fieldset><legend data-i18n="settings.controls"></legend>${range('sensitivity', 'settings.sensitivity', 0.2, 3, 0.1)}${toggle('invertY', 'settings.invertY')}</fieldset><fieldset><legend data-i18n="settings.display"></legend><div class="setting-row"><span data-i18n="settings.quality"></span><div class="seg" data-setting="quality"><button data-nav data-value="low">LOW</button><button data-nav data-value="medium">MED</button><button data-nav data-value="high">HIGH</button></div></div>${toggle('reducedMotion', 'settings.reducedMotion')}</fieldset></div><button data-nav data-action="back" class="menu-btn"><b>←</b><span data-i18n="menu.back"></span><em>↗</em></button></div></section>
-<section class="screen modal-screen" data-screen="garage"><div class="modal-card wide garage-card"><span class="eyebrow">HS AI SOLUTIONS / MOTOR POOL</span><h2 data-i18n="garage.title"></h2><div class="garage-preview"><div class="garage-car-mark">NR</div><div><b data-slot="garage-car-name">SPECTER X</b><small data-slot="garage-car-meta">HYPERCAR / 1,420 KG / 96 M/S</small></div></div><div class="nr-selector-group"><span class="eyebrow">VEHICLE</span><div class="nr-chip-row">${vehicleChips}</div></div><div class="nr-selector-group"><span class="eyebrow">CIRCUIT</span><div class="nr-chip-row">${trackChips}</div></div><div class="upgrade-grid"><button data-nav data-action="play" data-mode="quick"><span data-slot="garage-drive-label">DRIVE SPECTER X</span><em>↗</em></button><button data-nav data-action="play" data-mode="free"><span data-i18n="garage.free"></span><em>↗</em></button></div><button data-nav data-action="back" class="menu-btn"><b>←</b><span data-i18n="menu.back"></span><em>↗</em></button></div></section>
+<section class="screen modal-screen nr-showroom-overlay" data-screen="garage"><div class="modal-card garage-card nr-showroom-card"><span class="eyebrow">HS AI SOLUTIONS / SHOWROOM</span><h2 data-i18n="garage.title"></h2><div class="garage-preview"><div class="garage-car-mark">NR</div><div><b data-slot="garage-car-name">SPECTER X</b><small data-slot="garage-car-meta">HYPERCAR / 1,420 KG / 96 M/S</small></div></div><div class="nr-selector-group"><span class="eyebrow">VEHICLE</span><div class="nr-chip-row">${vehicleChips}</div></div><div class="nr-selector-group"><span class="eyebrow">CIRCUIT</span><div class="nr-chip-row">${trackChips}</div></div><div class="nr-selector-group"><span class="eyebrow">WEATHER</span><div class="nr-chip-row">${weatherChips}</div></div><div class="upgrade-grid"><button data-nav data-action="play" data-mode="quick"><span data-slot="garage-drive-label">DRIVE SPECTER X</span><em>↗</em></button><button data-nav data-action="play" data-mode="free"><span data-i18n="garage.free"></span><em>↗</em></button></div><button data-nav data-action="back" class="menu-btn"><b>←</b><span data-i18n="menu.back"></span><em>↗</em></button></div></section>
 <section class="screen modal-screen" data-screen="notice"><div class="modal-card"><span class="eyebrow">NEURO RACING / NETWORK</span><h2 data-i18n="notice.title"></h2><p data-i18n="notice.copy"></p><button data-nav data-action="back" class="menu-btn primary"><b>←</b><span data-i18n="menu.back"></span><em>↗</em></button></div></section>
 <section class="screen modal-screen" data-screen="results"><div class="modal-card result-card"><span class="eyebrow" data-slot="result-track"></span><h2 class="result-title"></h2><div class="result-score">0</div><div class="result-grid"><div><span data-i18n="results.position"></span><b class="result-position"></b></div><div><span data-i18n="results.time"></span><b class="result-time"></b></div><div><span data-i18n="results.reward"></span><b class="result-reward"></b></div></div><button data-nav data-action="restart" class="menu-btn primary"><b>01</b><span data-i18n="results.retry"></span><em>↗</em></button><button data-nav data-action="quit" class="menu-btn"><b>02</b><span data-i18n="results.title"></span><em>↗</em></button></div></section>`
   }

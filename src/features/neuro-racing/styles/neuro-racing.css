@@ -1065,6 +1065,9 @@
 }
 
 @media (max-width: 500px) {
+  .neuro-racing-root .nr-minimap {
+    display: none;
+  }
   .neuro-racing-root .title-copy {
     top: 45%;
   }
@@ -1142,5 +1145,75 @@
   }
   .neuro-racing-root .touch-boost {
     right: 72px;
+  }
+}
+
+/* Live minimap track radar */
+.neuro-racing-root .nr-minimap {
+  position: absolute;
+  left: clamp(18px, 4vw, 56px);
+  top: calc(88px + var(--safe-t));
+  width: 154px;
+  height: 154px;
+  z-index: 1;
+  background: rgba(6, 12, 24, 0.56);
+  border: 1px solid rgba(85, 233, 255, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+/* Animated RPM tachometer LEDs */
+.neuro-racing-root .rpm-readout i b {
+  transition: background-color 0.08s ease, box-shadow 0.08s ease;
+  background: #253042;
+}
+.neuro-racing-root .rpm-readout i b.is-lit {
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(85, 233, 255, 0.7);
+}
+.neuro-racing-root .rpm-readout i b.is-redline {
+  background: #ff3b52;
+  box-shadow: 0 0 10px rgba(255, 59, 82, 0.9);
+}
+
+/* Nitro boost & high-speed vignette overlay */
+.neuro-racing-root .nr-speed-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  box-shadow: inset 0 0 110px rgba(64, 232, 255, 0.18);
+}
+.neuro-racing-root .race-hud.is-fast .nr-speed-vignette {
+  opacity: 0.65;
+}
+.neuro-racing-root .race-hud.is-boosting .nr-speed-vignette {
+  opacity: 1;
+  box-shadow: inset 0 0 135px rgba(64, 232, 255, 0.45);
+}
+
+/* Docked translucent Garage showroom so the spinning 3D car stays in full view */
+.neuro-racing-root .nr-showroom-overlay {
+  justify-items: start;
+  padding-left: clamp(20px, 4vw, 56px);
+  background: linear-gradient(90deg, rgba(2, 6, 14, 0.84) 0%, rgba(2, 6, 14, 0.45) 45%, rgba(2, 6, 14, 0.05) 100%);
+  backdrop-filter: none;
+}
+.neuro-racing-root .nr-showroom-card {
+  width: min(440px, calc(100vw - 36px));
+  padding: 26px;
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+/* Clearer translucent backdrop behind title menu so live 3D car shines through */
+.neuro-racing-root .title-screen {
+  background: linear-gradient(90deg, rgba(4, 7, 15, 0.84) 0%, rgba(4, 7, 15, 0.46) 44%, rgba(4, 7, 15, 0.05) 100%);
+}
+
+@media (max-width: 500px) {
+  .neuro-racing-root .nr-showroom-overlay {
+    justify-items: center;
+    padding-left: 0;
   }
 }

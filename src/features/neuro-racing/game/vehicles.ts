@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { createSoftGlowTexture } from './textures'
 
 export type VehicleClass = 'street' | 'sports' | 'supercar' | 'hypercar' | 'racing'
 export type UpgradeKey = 'engine' | 'turbo' | 'brakes' | 'tyres' | 'suspension' | 'transmission' | 'aero'
@@ -71,11 +72,31 @@ export type CarVisual = {
   brakeLights: THREE.MeshStandardMaterial[]
   headlights: THREE.MeshStandardMaterial[]
   exhaust: THREE.MeshStandardMaterial
+  boostFlames: THREE.Mesh[]
   accent: THREE.MeshStandardMaterial
+}
+
+let sharedShadowTex: THREE.CanvasTexture | null = null
+function getContactShadowTexture(): THREE.CanvasTexture {
+  if (!sharedShadowTex) {
+    sharedShadowTex = createSoftGlowTexture('rgba(0,0,0,0.86)', 'rgba(0,0,0,0.34)')
+  }
+  return sharedShadowTex
 }
 
 function mat(color: string, roughness = 0.35, metalness = 0.45): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness })
+}
+
+function clearcoatPaint(color: string): THREE.MeshPhysicalMaterial {
+  return new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.22,
+    metalness: 0.78,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.07,
+    reflectivity: 1.0,
+  })
 }
 
 function addBox(
@@ -83,50 +104,138 @@ function addBox(
   size: [number, number, number],
   position: [number, number, number],
   material: THREE.Material,
-  bevel = 0.08
+  cast = true
 ): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material)
   mesh.position.set(...position)
-  if (bevel > 0) mesh.geometry.computeVertexNormals()
-  mesh.castShadow = true
+  mesh.castShadow = cast
   mesh.receiveShadow = true
   group.add(mesh)
   return mesh
 }
 
-export function createCarVisual(spec: VehicleSpec, hypercarModel?: THREE.Group | null): CarVisual {
+function addSharedAttachments(
+  root: THREE.Group,
+  spec: VehicleSpec,
+  brake: THREE.MeshStandardMaterial,
+  headlight: THREE.MeshStandardMaterial,
+  exhaust: THREE.MeshStandardMaterial,
+  isPlayer: boolean
+): THREE.Mesh[] {
+  // Soft dark contact shadow decal so every car feels firmly planted on the road
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.85, 5.2),
+    new THREE.MeshBasicMaterial({
+      map: getContactShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.85,
+    })
+  )
+  shadow.rotation.x = -Math.PI / 2
+  shadow.position.y = 0.015
+  root.add(shadow)
+
+  // Subtle ground underglow reflection matching vehicle accent
+  const underglow = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.1, 4.1),
+    new THREE.MeshBasicMaterial({
+      color: spec.accent,
+      transparent: true,
+      opacity: 0.14,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+  )
+  underglow.rotation.x = -Math.PI / 2
+  underglow.position.y = 0.022
+  root.add(underglow)
+
+  // Twin volumetric nitro flame cones behind rear exhaust (-Z)
+  const flameMat = new THREE.MeshBasicMaterial({
+    color: '#4deeff',
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  })
+  const boostFlames: THREE.Mesh[] = []
+  for (const xOff of [-0.32, 0.32]) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.35, 10), flameMat)
+    cone.rotation.x = -Math.PI / 2
+    cone.position.set(xOff, 0.32, -2.75)
+    root.add(cone)
+    boostFlames.push(cone)
+  }
+
+  // Forward soft headlight light-pool beams on the asphalt for the player car
+  if (isPlayer) {
+    const beamTex = createSoftGlowTexture('rgba(205,244,255,0.42)', 'rgba(130,220,255,0.12)')
+    const beamMat = new THREE.MeshBasicMaterial({
+      map: beamTex,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    })
+    for (const xOff of [-0.66, 0.66]) {
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 13.5), beamMat)
+      pool.rotation.x = -Math.PI / 2
+      pool.position.set(xOff, 0.032, 8.8)
+      root.add(pool)
+    }
+
+    const spot = new THREE.SpotLight('#d8f4ff', 22, 38, Math.PI / 5.5, 0.65, 1.4)
+    spot.position.set(0, 0.85, 1.8)
+    spot.target.position.set(0, 0.0, 14)
+    root.add(spot, spot.target)
+  }
+
+  void brake
+  void headlight
+  void exhaust
+  return boostFlames
+}
+
+export function createCarVisual(
+  spec: VehicleSpec,
+  hypercarModel?: THREE.Group | null,
+  isPlayer = false
+): CarVisual {
   const root = new THREE.Group()
   root.name = `${spec.id}-vehicle`
 
-  const accent = mat(spec.accent, 0.22, 0.7)
-  const headlight = mat('#e8fbff', 0.15, 0.3)
-  headlight.emissive.set('#a9f6ff')
-  headlight.emissiveIntensity = 6
-  const brake = mat('#ff263e', 0.24, 0.2)
-  brake.emissive.set('#ff102c')
-  brake.emissiveIntensity = 2
-  const exhaust = mat('#74efff', 0.28, 0.35)
-  exhaust.emissive.set('#25dfff')
-  exhaust.emissiveIntensity = 2
+  const accent = mat(spec.accent, 0.2, 0.8)
+  const headlight = mat('#e8fbff', 0.12, 0.25)
+  headlight.emissive.set('#b8f8ff')
+  headlight.emissiveIntensity = 6.5
+  const brake = mat('#ff263e', 0.2, 0.2)
+  brake.emissive.set('#ff1430')
+  brake.emissiveIntensity = 2.2
+  const exhaust = mat('#74efff', 0.22, 0.4)
+  exhaust.emissive.set('#28e2ff')
+  exhaust.emissiveIntensity = 2.0
 
-  // Use the verified neuro-hypercar.glb model for the hero hypercar (SPECTER X) when loaded.
+  const boostFlames = addSharedAttachments(root, spec, brake, headlight, exhaust, isPlayer)
+
+  // Verified neuro-hypercar.glb for SPECTER X hero vehicle
   if (spec.id === 'specter' && hypercarModel) {
     const modelGroup = hypercarModel.clone(true)
     root.add(modelGroup)
 
-    // Subtle emissive light strips aligned with +Z forward / -Z rear
-    const rearStrip = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.07, 0.06), brake)
+    const rearStrip = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.07, 0.06), brake)
     rearStrip.position.set(0, 0.64, -2.14)
     root.add(rearStrip)
 
-    const frontStrip = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.06, 0.06), headlight)
+    const frontStrip = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.06, 0.06), headlight)
     frontStrip.position.set(0, 0.42, 2.12)
     root.add(frontStrip)
 
-    const exhaustGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.14, 12), exhaust)
-    exhaustGlow.rotation.x = Math.PI / 2
-    exhaustGlow.position.set(0, 0.28, -2.18)
-    root.add(exhaustGlow)
+    const exhaustGlowL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.14, 12), exhaust)
+    exhaustGlowL.rotation.x = Math.PI / 2
+    exhaustGlowL.position.set(-0.32, 0.3, -2.16)
+    const exhaustGlowR = exhaustGlowL.clone()
+    exhaustGlowR.position.x = 0.32
+    root.add(exhaustGlowL, exhaustGlowR)
 
     return {
       root,
@@ -137,91 +246,106 @@ export function createCarVisual(spec: VehicleSpec, hypercarModel?: THREE.Group |
       brakeLights: [brake],
       headlights: [headlight],
       exhaust,
+      boostFlames,
       accent,
     }
   }
 
-  // Procedural car rotated 180° around Y so its nose (+Z) aligns with TrackWorld travel tangent.
+  // Automotive clearcoat procedural chassis rotated so nose faces +Z
   const oriented = new THREE.Group()
   oriented.rotation.y = Math.PI
   root.add(oriented)
 
-  const shell = mat(spec.color, 0.24, 0.84)
-  const dark = mat('#090d17', 0.2, 0.35)
+  const shell = clearcoatPaint(spec.color)
+  const carbon = mat('#111622', 0.34, 0.52)
   const glass = new THREE.MeshPhysicalMaterial({
-    color: '#091421',
-    roughness: 0.08,
-    metalness: 0.18,
-    transmission: 0.08,
+    color: '#07111e',
+    roughness: 0.06,
+    metalness: 0.28,
+    clearcoat: 1.0,
     transparent: true,
-    opacity: 0.94,
+    opacity: 0.92,
   })
-  const black = mat('#05070c', 0.82, 0.08)
-  const chrome = mat('#b9c4d4', 0.18, 0.95)
+  const black = mat('#06080d', 0.84, 0.06)
+  const chrome = mat('#c8d4e4', 0.15, 0.96)
+  const caliper = new THREE.MeshStandardMaterial({
+    color: spec.accent,
+    emissive: spec.accent,
+    emissiveIntensity: 0.5,
+    roughness: 0.3,
+    metalness: 0.6,
+  })
 
   const chassis = new THREE.Group()
   chassis.position.y = 0.44
-  addBox(chassis, [1.95, 0.35, 4.2], [0, 0, 0], shell)
-  addBox(chassis, [1.62, 0.12, 2.9], [0, 0.2, -0.28], accent, 0)
-  addBox(chassis, [1.72, 0.22, 2.28], [0, 0.3, 0.18], dark)
+  // Lower aero tub + side skirts + wide front splitter
+  addBox(chassis, [2.04, 0.12, 4.34], [0, -0.11, 0], carbon)
+  addBox(chassis, [1.96, 0.34, 4.18], [0, 0.05, 0], shell)
+  addBox(chassis, [1.72, 0.12, 2.9], [0, 0.22, -0.26], accent, false)
+  addBox(chassis, [1.68, 0.2, 2.2], [0, 0.31, 0.18], carbon)
 
-  const canopy = new THREE.Mesh(new THREE.CapsuleGeometry(0.64, 1.18, 6, 16), glass)
-  canopy.scale.set(1.0, 0.46, 1.18)
+  // Sculpted teardrop canopy
+  const canopy = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 1.24, 8, 18), glass)
+  canopy.scale.set(1.0, 0.45, 1.18)
   canopy.rotation.x = Math.PI / 2
-  canopy.position.set(0, 0.79, 0.16)
+  canopy.position.set(0, 0.72, 0.14)
   canopy.castShadow = true
   chassis.add(canopy)
 
-  addBox(chassis, [1.75, 0.14, 0.55], [0, 0.43, -1.6], dark)
-  addBox(chassis, [1.72, 0.14, 0.42], [0, 0.41, 1.68], accent)
-  addBox(chassis, [2.28, 0.08, 0.14], [0, 0.88, 1.82], accent, 0)
-  addBox(chassis, [0.12, 0.3, 0.92], [-0.86, 0.66, 1.54], dark, 0)
-  addBox(chassis, [0.12, 0.3, 0.92], [0.86, 0.66, 1.54], dark, 0)
+  // Front hood intake & rear diffuser + aggressive GT wing
+  addBox(chassis, [1.28, 0.06, 0.75], [0, 0.26, -1.52], carbon, false)
+  addBox(chassis, [1.82, 0.15, 0.45], [0, 0.38, 1.72], accent)
+  addBox(chassis, [2.36, 0.07, 0.24], [0, 0.88, 1.88], carbon)
+  addBox(chassis, [2.38, 0.04, 0.26], [0, 0.91, 1.89], accent, false)
+  addBox(chassis, [0.07, 0.36, 0.42], [-1.15, 0.82, 1.88], carbon)
+  addBox(chassis, [0.07, 0.36, 0.42], [1.15, 0.82, 1.88], carbon)
+  addBox(chassis, [0.09, 0.36, 0.24], [-0.55, 0.66, 1.82], carbon)
+  addBox(chassis, [0.09, 0.36, 0.24], [0.55, 0.66, 1.82], carbon)
   oriented.add(chassis)
 
   const wheels: THREE.Group[] = []
   const frontWheels: THREE.Group[] = []
   const positions: Array<[number, number, boolean]> = [
-    [-0.98, -1.35, true],
-    [0.98, -1.35, true],
-    [-0.98, 1.35, false],
-    [0.98, 1.35, false],
+    [-1.0, -1.36, true],
+    [1.0, -1.36, true],
+    [-1.0, 1.36, false],
+    [1.0, 1.36, false],
   ]
   for (const [x, z, isFront] of positions) {
     const steer = new THREE.Group()
-    steer.position.set(x, 0.43, z)
+    steer.position.set(x, 0.42, z)
     const wheel = new THREE.Group()
     wheel.rotation.z = Math.PI / 2
-    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.24, 20), black)
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.27, 22), black)
     tire.castShadow = true
     tire.receiveShadow = true
     wheel.add(tire)
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.255, 12), chrome)
-    rim.castShadow = true
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.285, 16), chrome)
     wheel.add(rim)
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.3, 10), caliper)
+    wheel.add(hub)
     steer.add(wheel)
     oriented.add(steer)
     wheels.push(wheel)
     if (isFront) frontWheels.push(steer)
   }
 
-  const front = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.13, 0.08), headlight)
-  front.position.set(0, 0.55, -2.07)
-  front.rotation.x = -0.08
-  oriented.add(front)
+  const frontL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.1, 0.08), headlight)
+  frontL.position.set(-0.56, 0.52, -2.09)
+  const frontR = frontL.clone()
+  frontR.position.x = 0.56
+  oriented.add(frontL, frontR)
 
-  const rear = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.1, 0.08), brake)
-  rear.position.set(0, 0.56, 2.07)
-  oriented.add(rear)
+  const rearBar = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.09, 0.09), brake)
+  rearBar.position.set(0, 0.58, 2.09)
+  oriented.add(rearBar)
 
-  const tailAccent = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.1), brake)
-  tailAccent.position.set(0, 0.68, 1.99)
-  oriented.add(tailAccent)
-
-  const exhaustMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.16, 12), exhaust)
-  exhaustMesh.rotation.x = Math.PI / 2
-  exhaustMesh.position.set(0, 0.35, 2.12)
-  oriented.add(exhaustMesh)
+  for (const xOff of [-0.32, 0.32]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.18, 12), exhaust)
+    pipe.rotation.x = Math.PI / 2
+    pipe.position.set(xOff, 0.34, 2.12)
+    oriented.add(pipe)
+  }
 
   return {
     root,
@@ -232,20 +356,39 @@ export function createCarVisual(spec: VehicleSpec, hypercarModel?: THREE.Group |
     brakeLights: [brake],
     headlights: [headlight],
     exhaust,
+    boostFlames,
     accent,
   }
 }
 
 export function animateCarVisual(
   car: CarVisual,
-  input: { steer: number; wheelSpin: number; suspensionOffset: number; braking: boolean; throttle: number; boost: boolean },
+  input: {
+    steer: number
+    wheelSpin: number
+    suspensionOffset: number
+    pitch?: number
+    roll?: number
+    braking: boolean
+    throttle: number
+    boost: boolean
+  },
   dt: number
 ): void {
   for (const wheel of car.wheels) wheel.rotation.x -= input.wheelSpin * dt
-  for (const wheel of car.frontWheels) wheel.rotation.y = input.steer * 0.34
+  for (const wheel of car.frontWheels) wheel.rotation.y = input.steer * 0.36
   car.body.position.y = car.baseBodyY + input.suspensionOffset
-  for (const light of car.brakeLights) light.emissiveIntensity = input.braking ? 6 : 1.2
-  car.exhaust.emissiveIntensity = input.boost ? 10 : 1.5 + input.throttle * 2
+  car.body.rotation.x = input.pitch ?? 0
+  car.body.rotation.z = input.roll ?? 0
+  for (const light of car.brakeLights) light.emissiveIntensity = input.braking ? 7.5 : 1.5
+  car.exhaust.emissiveIntensity = input.boost ? 12 : 1.5 + input.throttle * 2.4
+
+  const flameScale = input.boost ? 0.85 + Math.random() * 0.65 : input.throttle > 0.85 ? 0.2 : 0.01
+  for (const flame of car.boostFlames) {
+    const mat = flame.material as THREE.MeshBasicMaterial
+    mat.opacity = input.boost ? 0.88 : 0.0
+    flame.scale.set(input.boost ? 1.1 : 0.5, flameScale, input.boost ? 1.1 : 0.5)
+  }
 }
 
 export function classLabel(value: VehicleClass): string {

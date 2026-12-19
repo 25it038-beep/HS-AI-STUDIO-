@@ -91,6 +91,10 @@ export function NeuroRacingApp() {
       },
       selectVehicle: (id) => game?.setVehicle(id),
       selectTrack: (id) => game?.setTrack(id),
+      selectWeather: (w) => game?.setWeather(w),
+      onScreenChange: (screen) => {
+        game?.setShowroom(screen === "garage");
+      },
       settings: (patch) => {
         const qualityChanged = patch.quality !== undefined && patch.quality !== save.data.quality;
         save.update(patch);

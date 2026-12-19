@@ -7,6 +7,10 @@ export class Audio {
   private master?: GainNode
   private music?: GainNode
   private sfx?: GainNode
+  private engineOscA?: OscillatorNode
+  private engineOscB?: OscillatorNode
+  private engineFilter?: BiquadFilterNode
+  private engineGain?: GainNode
   private musicTimer = 0
   private musicOn = false
   private musicSource?: AudioBufferSourceNode
@@ -21,7 +25,8 @@ export class Audio {
 
   constructor() {
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      const AudioCtx =
+        window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!AudioCtx) {
         this.ctx = null
         return
@@ -43,6 +48,7 @@ export class Audio {
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => undefined)
     }
+    this.ensureEngineSynth()
     this.decodePendingBuffers()
   }
 
@@ -51,6 +57,58 @@ export class Audio {
     const t = this.ctx.currentTime
     this.music.gain.setTargetAtTime(muted ? 0 : music * 0.55, t, 0.05)
     this.sfx.gain.setTargetAtTime(muted ? 0 : sfx * 0.8, t, 0.05)
+  }
+
+  private ensureEngineSynth(): void {
+    if (!this.ctx || !this.sfx || this.engineOscA) return
+    try {
+      const filter = this.ctx.createBiquadFilter()
+      filter.type = 'lowpass'
+      filter.frequency.value = 320
+      filter.Q.value = 3.2
+
+      const gain = this.ctx.createGain()
+      gain.gain.value = 0.0001
+
+      const oscA = this.ctx.createOscillator()
+      oscA.type = 'sawtooth'
+      oscA.frequency.value = 64
+
+      const oscB = this.ctx.createOscillator()
+      oscB.type = 'triangle'
+      oscB.frequency.value = 128
+      oscB.detune.value = 9
+
+      oscA.connect(filter)
+      oscB.connect(filter)
+      filter.connect(gain)
+      gain.connect(this.sfx)
+      oscA.start()
+      oscB.start()
+
+      this.engineOscA = oscA
+      this.engineOscB = oscB
+      this.engineFilter = filter
+      this.engineGain = gain
+    } catch {
+      // AudioContext unavailable
+    }
+  }
+
+  updateEngine(rpm: number, throttle: number, active: boolean, boost: boolean): void {
+    if (!this.ctx || !this.engineOscA || !this.engineOscB || !this.engineFilter || !this.engineGain) return
+    const t = this.ctx.currentTime
+    if (!active || this.ctx.state !== 'running') {
+      this.engineGain.gain.setTargetAtTime(0.0001, t, 0.09)
+      return
+    }
+    const norm = Math.max(0, Math.min(1, (rpm - 900) / 7600))
+    const baseFreq = 56 + norm * 165 + (boost ? 32 : 0)
+    this.engineOscA.frequency.setTargetAtTime(baseFreq, t, 0.04)
+    this.engineOscB.frequency.setTargetAtTime(baseFreq * 1.98, t, 0.04)
+    this.engineFilter.frequency.setTargetAtTime(280 + norm * 1550 + (boost ? 700 : 0), t, 0.05)
+    const targetVol = 0.042 + throttle * 0.055 + norm * 0.032 + (boost ? 0.025 : 0)
+    this.engineGain.gain.setTargetAtTime(targetVol, t, 0.05)
   }
 
   async load(url: string): Promise<AudioBuffer | null> {
@@ -73,10 +131,6 @@ export class Audio {
     }
   }
 
-  /**
-   * Prefetches raw MP3 bytes in the background without blocking boot or calling
-   * decodeAudioData() on a suspended AudioContext before a user gesture.
-   */
   async preloadRaceAudio(): Promise<void> {
     if (this.disposed) return
     await Promise.allSettled(
@@ -163,7 +217,7 @@ export class Audio {
       try {
         this.skidSource.stop()
       } catch {
-        // Ignore already-stopped buffer source.
+        // Ignore already-stopped source.
       }
       this.skidSource.disconnect()
       this.skidSource = undefined
@@ -279,6 +333,7 @@ export class Audio {
     this.musicOn = false
     window.clearTimeout(this.musicTimer)
     this.setSkidding(false)
+    this.updateEngine(1000, 0, false, false)
     if (this.musicSource) {
       try {
         this.musicSource.stop()
@@ -293,6 +348,12 @@ export class Audio {
   dispose(): void {
     this.disposed = true
     this.stopMusic()
+    try {
+      this.engineOscA?.stop()
+      this.engineOscB?.stop()
+    } catch {
+      // Ignore already-stopped oscillators.
+    }
     if (this.ctx) void this.ctx.close().catch(() => undefined)
   }
 }
