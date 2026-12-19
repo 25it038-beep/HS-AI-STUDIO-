@@ -3,10 +3,10 @@ import { RACE_AUDIO_URLS } from './assets'
 export type Sfx = 'pickup' | 'jump' | 'land' | 'hurt' | 'ui' | 'win' | 'lose' | 'dash'
 
 export class Audio {
-  readonly ctx: AudioContext
-  private master: GainNode
-  private music: GainNode
-  private sfx: GainNode
+  readonly ctx: AudioContext | null
+  private master?: GainNode
+  private music?: GainNode
+  private sfx?: GainNode
   private musicTimer = 0
   private musicOn = false
   private musicSource?: AudioBufferSourceNode
@@ -15,48 +15,101 @@ export class Audio {
   private lastCollisionAt = 0
   private lastGearShiftAt = 0
   private disposed = false
+  private rawBuffers = new Map<string, ArrayBuffer>()
   private buffers = new Map<string, AudioBuffer>()
+  private decodingStarted = false
 
   constructor() {
-    this.ctx = new AudioContext()
-    this.master = this.ctx.createGain()
-    this.music = this.ctx.createGain()
-    this.sfx = this.ctx.createGain()
-    this.music.connect(this.master)
-    this.sfx.connect(this.master)
-    this.master.connect(this.ctx.destination)
-  }
-
-  unlock(): void {
-    if (!this.disposed && this.ctx.state === 'suspended') {
-      void this.ctx.resume()
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!AudioCtx) {
+        this.ctx = null
+        return
+      }
+      this.ctx = new AudioCtx()
+      this.master = this.ctx.createGain()
+      this.music = this.ctx.createGain()
+      this.sfx = this.ctx.createGain()
+      this.music.connect(this.master)
+      this.sfx.connect(this.master)
+      this.master.connect(this.ctx.destination)
+    } catch {
+      this.ctx = null
     }
   }
 
+  unlock(): void {
+    if (this.disposed || !this.ctx) return
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().catch(() => undefined)
+    }
+    this.decodePendingBuffers()
+  }
+
   setVolumes(music: number, sfx: number, muted = false): void {
-    if (this.disposed) return
+    if (this.disposed || !this.ctx || !this.music || !this.sfx) return
     const t = this.ctx.currentTime
     this.music.gain.setTargetAtTime(muted ? 0 : music * 0.55, t, 0.05)
     this.sfx.gain.setTargetAtTime(muted ? 0 : sfx * 0.8, t, 0.05)
   }
 
-  async load(url: string): Promise<AudioBuffer> {
+  async load(url: string): Promise<AudioBuffer | null> {
+    if (this.disposed || !this.ctx) return null
     const cached = this.buffers.get(url)
     if (cached) return cached
-    const data = await (await fetch(url)).arrayBuffer()
-    const buffer = await this.ctx.decodeAudioData(data)
-    this.buffers.set(url, buffer)
-    return buffer
-  }
-
-  async preloadRaceAudio(): Promise<void> {
-    await Promise.allSettled(Object.values(RACE_AUDIO_URLS).map((url) => this.load(url)))
-    if (this.musicOn && !this.musicSource && !this.disposed) {
-      this.startLoopFromBuffer()
+    let raw = this.rawBuffers.get(url)
+    if (!raw) {
+      const res = await fetch(url)
+      if (!res.ok) return null
+      raw = await res.arrayBuffer()
+      this.rawBuffers.set(url, raw)
+    }
+    try {
+      const buffer = await this.ctx.decodeAudioData(raw.slice(0))
+      this.buffers.set(url, buffer)
+      return buffer
+    } catch {
+      return null
     }
   }
 
-  playBuffer(buffer: AudioBuffer, bus: 'music' | 'sfx' = 'sfx', loop = false): AudioBufferSourceNode {
+  /**
+   * Prefetches raw MP3 bytes in the background without blocking boot or calling
+   * decodeAudioData() on a suspended AudioContext before a user gesture.
+   */
+  async preloadRaceAudio(): Promise<void> {
+    if (this.disposed) return
+    await Promise.allSettled(
+      Object.values(RACE_AUDIO_URLS).map(async (url) => {
+        if (this.rawBuffers.has(url) || this.buffers.has(url)) return
+        const res = await fetch(url)
+        if (!res.ok) return
+        const data = await res.arrayBuffer()
+        if (!this.disposed) this.rawBuffers.set(url, data)
+      })
+    )
+    if (this.ctx && this.ctx.state === 'running') {
+      this.decodePendingBuffers()
+    }
+  }
+
+  private decodePendingBuffers(): void {
+    if (this.disposed || !this.ctx || this.decodingStarted) return
+    const pending = Object.values(RACE_AUDIO_URLS).filter(
+      (url) => !this.buffers.has(url) && this.rawBuffers.has(url)
+    )
+    if (pending.length === 0) return
+    this.decodingStarted = true
+    void Promise.allSettled(pending.map((url) => this.load(url))).then(() => {
+      this.decodingStarted = false
+      if (this.musicOn && !this.musicSource && !this.disposed) {
+        this.startLoopFromBuffer()
+      }
+    })
+  }
+
+  playBuffer(buffer: AudioBuffer, bus: 'music' | 'sfx' = 'sfx', loop = false): AudioBufferSourceNode | null {
+    if (!this.ctx || !this.music || !this.sfx) return null
     const src = this.ctx.createBufferSource()
     src.buffer = buffer
     src.loop = loop
@@ -66,14 +119,14 @@ export class Audio {
   }
 
   playEngineStart(): void {
-    if (this.disposed || this.ctx.state !== 'running') return
+    if (this.disposed || !this.ctx || this.ctx.state !== 'running') return
     const buf = this.buffers.get(RACE_AUDIO_URLS.engineStart)
     if (buf) this.playBuffer(buf, 'sfx', false)
     else this.play('dash')
   }
 
   playGearShift(): void {
-    if (this.disposed || this.ctx.state !== 'running') return
+    if (this.disposed || !this.ctx || this.ctx.state !== 'running') return
     const now = performance.now()
     if (now - this.lastGearShiftAt < 220) return
     this.lastGearShiftAt = now
@@ -82,7 +135,7 @@ export class Audio {
   }
 
   playCollision(): void {
-    if (this.disposed || this.ctx.state !== 'running') return
+    if (this.disposed || !this.ctx || this.ctx.state !== 'running') return
     const now = performance.now()
     if (now - this.lastCollisionAt < 280) return
     this.lastCollisionAt = now
@@ -95,7 +148,7 @@ export class Audio {
     if (this.disposed || active === this.skidActive) return
     this.skidActive = active
     if (active) {
-      if (this.ctx.state !== 'running') return
+      if (!this.ctx || !this.sfx || this.ctx.state !== 'running') return
       const buf = this.buffers.get(RACE_AUDIO_URLS.tireSkid)
       if (!buf) return
       const src = this.ctx.createBufferSource()
@@ -118,18 +171,20 @@ export class Audio {
   }
 
   play(name: Sfx): void {
-    if (this.disposed || this.ctx.state !== 'running') return
+    if (this.disposed || !this.ctx || !this.sfx || this.ctx.state !== 'running') return
     const t = this.ctx.currentTime
+    const sfxBus = this.sfx
+    const ctx = this.ctx
     const tone = (freq: number, end: number, dur: number, type: OscillatorType, vol: number, delay = 0) => {
-      const o = this.ctx.createOscillator()
-      const g = this.ctx.createGain()
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
       o.type = type
       o.frequency.setValueAtTime(freq, t + delay)
       o.frequency.exponentialRampToValueAtTime(Math.max(end, 20), t + delay + dur)
       g.gain.setValueAtTime(0.0001, t + delay)
       g.gain.exponentialRampToValueAtTime(vol, t + delay + 0.012)
       g.gain.exponentialRampToValueAtTime(0.0001, t + delay + dur)
-      o.connect(g).connect(this.sfx)
+      o.connect(g).connect(sfxBus)
       o.start(t + delay)
       o.stop(t + delay + dur + 0.05)
     }
@@ -164,7 +219,7 @@ export class Audio {
 
   private startLoopFromBuffer(): boolean {
     const loopBuf = this.buffers.get(RACE_AUDIO_URLS.loop)
-    if (!loopBuf || this.disposed) return false
+    if (!loopBuf || this.disposed || !this.ctx) return false
     window.clearTimeout(this.musicTimer)
     if (this.musicSource) {
       try {
@@ -174,15 +229,20 @@ export class Audio {
       }
       this.musicSource.disconnect()
     }
-    this.musicSource = this.playBuffer(loopBuf, 'music', true)
+    const src = this.playBuffer(loopBuf, 'music', true)
+    if (!src) return false
+    this.musicSource = src
     return true
   }
 
   startMusic(): void {
-    if (this.musicOn || this.disposed) return
+    if (this.musicOn || this.disposed || !this.ctx || !this.music) return
     this.musicOn = true
+    this.decodePendingBuffers()
     if (this.startLoopFromBuffer()) return
 
+    const ctx = this.ctx
+    const musicBus = this.music
     const chords = [
       [220, 277.2, 329.6],
       [196, 246.9, 293.7],
@@ -192,19 +252,19 @@ export class Audio {
     let bar = 0
     const schedule = () => {
       if (!this.musicOn || this.musicSource || this.disposed) return
-      const t = this.ctx.currentTime + 0.05
+      const t = ctx.currentTime + 0.05
       const chord = chords[bar % chords.length]
       for (const f of chord) {
         for (const detune of [-6, 6]) {
-          const o = this.ctx.createOscillator()
-          const g = this.ctx.createGain()
+          const o = ctx.createOscillator()
+          const g = ctx.createGain()
           o.type = 'sine'
           o.frequency.value = f / 2
           o.detune.value = detune
           g.gain.setValueAtTime(0.0001, t)
           g.gain.linearRampToValueAtTime(0.05, t + 1.2)
           g.gain.linearRampToValueAtTime(0.0001, t + 4.2)
-          o.connect(g).connect(this.music)
+          o.connect(g).connect(musicBus)
           o.start(t)
           o.stop(t + 4.4)
         }
@@ -233,6 +293,6 @@ export class Audio {
   dispose(): void {
     this.disposed = true
     this.stopMusic()
-    void this.ctx.close().catch(() => undefined)
+    if (this.ctx) void this.ctx.close().catch(() => undefined)
   }
 }

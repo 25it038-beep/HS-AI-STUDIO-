@@ -118,18 +118,15 @@ export function NeuroRacingApp() {
         });
 
       ui.setBootProgress(0.1);
+      const fontsWithTimeout = Promise.race([
+        document.fonts.ready.catch(() => undefined),
+        new Promise<void>((resolve) => window.setTimeout(resolve, 1500)),
+      ]);
       const [{ Game }, { Renderer, suggestQuality }, { loadHypercarModel }] = await Promise.all([
         track(import("./game/game")),
         track(import("./engine/renderer")),
         track(import("./engine/assets")),
-        track(document.fonts.ready),
-      ]);
-
-      if (cancelled) return;
-
-      const [hypercarModel] = await Promise.all([
-        loadHypercarModel(),
-        audio.preloadRaceAudio().catch(() => undefined),
+        track(fontsWithTimeout),
       ]);
 
       if (cancelled) return;
@@ -140,7 +137,7 @@ export function NeuroRacingApp() {
       }
 
       renderer = new Renderer(canvas, save.data.quality);
-      game = new Game(renderer, input, audio, {
+      const currentGame = new Game(renderer, input, audio, {
         status: (text) => {
           container.dataset.status = text;
         },
@@ -151,11 +148,10 @@ export function NeuroRacingApp() {
           }, 500);
         },
       });
-      if (hypercarModel) game.setHypercarModel(hypercarModel);
-      game.reducedMotion = save.data.reducedMotion;
-      game.setQuality(save.data.quality);
+      game = currentGame;
+      currentGame.reducedMotion = save.data.reducedMotion;
+      currentGame.setQuality(save.data.quality);
 
-      const currentGame = game;
       loop = new GameLoop({
         beforeFrame: (frameSeconds) => input.update(frameSeconds),
         step: (dt) => currentGame.step(dt),
@@ -178,7 +174,16 @@ export function NeuroRacingApp() {
 
       bootTimer = window.setTimeout(() => {
         if (!cancelled) ui.show("title");
-      }, 250);
+      }, 200);
+
+      // Stream the verified 3D hypercar GLB and MP3 audio assets in the background
+      // so the title screen is immediately interactive without waiting on 9 MB of media.
+      void loadHypercarModel().then((model) => {
+        if (!cancelled && model) {
+          currentGame.setHypercarModel(model);
+        }
+      });
+      void audio.preloadRaceAudio().catch(() => undefined);
     };
 
     boot().catch((error) => {

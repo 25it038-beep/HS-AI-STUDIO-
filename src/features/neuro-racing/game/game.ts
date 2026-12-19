@@ -245,13 +245,22 @@ export class Game {
     this.hypercarModel = model
     if (!model) return
     if (this.selectedVehicle.id === 'specter') {
-      const dist = this.player.distance
-      const lat = this.player.lateral
-      this.track.scene.remove(this.player.root)
-      this.player = new RaceCar(this.track, applyUpgrades(this.selectedVehicle, this.upgrades), false, 0, model)
-      this.player.distance = dist
-      this.player.lateral = lat
-      this.track.scene.add(this.player.root)
+      const prev = this.player
+      this.track.scene.remove(prev.root)
+      const next = new RaceCar(this.track, applyUpgrades(this.selectedVehicle, this.upgrades), false, 0, model)
+      next.distance = prev.distance
+      next.lateral = prev.lateral
+      next.speed = prev.speed
+      next.rpm = prev.rpm
+      next.gear = prev.gear
+      next.boost = prev.boost
+      next.damage = prev.damage
+      next.driftAngle = prev.driftAngle
+      next.driftScore = prev.driftScore
+      next.root.position.copy(prev.root.position)
+      next.root.rotation.copy(prev.root.rotation)
+      this.player = next
+      this.track.scene.add(next.root)
     }
   }
 

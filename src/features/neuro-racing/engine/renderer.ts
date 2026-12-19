@@ -83,8 +83,8 @@ export class Renderer {
   }
 
   resize(): void {
-    const w = this.canvas.clientWidth || window.innerWidth
-    const h = this.canvas.clientHeight || window.innerHeight
+    const w = Math.max(1, this.canvas.clientWidth || window.innerWidth)
+    const h = Math.max(1, this.canvas.clientHeight || window.innerHeight)
     this.gl.setSize(w, h, false)
     this.composer?.setSize(w, h)
     if (this.camera) {
@@ -94,15 +94,25 @@ export class Renderer {
   }
 
   render(scene: THREE.Scene, camera: THREE.PerspectiveCamera): void {
-    const w = this.canvas.clientWidth || window.innerWidth
-    const h = this.canvas.clientHeight || window.innerHeight
+    const w = Math.max(1, this.canvas.clientWidth || window.innerWidth)
+    const h = Math.max(1, this.canvas.clientHeight || window.innerHeight)
     if (Math.abs(camera.aspect - w / h) > 1e-3) {
       camera.aspect = w / h
       camera.updateProjectionMatrix()
     }
     const composer = this.ensureComposer(scene, camera)
-    if (composer) composer.render()
-    else this.gl.render(scene, camera)
+    if (composer) {
+      try {
+        composer.render()
+        return
+      } catch {
+        this.bloom?.dispose()
+        this.composer?.dispose()
+        this.composer = undefined
+        this.bloom = undefined
+      }
+    }
+    this.gl.render(scene, camera)
   }
 
   dispose(): void {
