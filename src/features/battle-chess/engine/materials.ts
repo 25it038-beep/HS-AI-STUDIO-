@@ -108,7 +108,7 @@ export function createTileSigilMaterial(
     },
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
@@ -127,13 +127,14 @@ export function createTileSigilMaterial(
       void main() {
         vec2 c = vUv - 0.5;
         float r = length(c);
-        float ring = smoothstep(0.42, 0.39, r) * smoothstep(0.30, 0.34, r);
-        float outer = smoothstep(0.48, 0.45, r) * smoothstep(0.43, 0.45, r) * 0.5;
-        float fill = smoothstep(0.33, 0.0, r) * 0.18;
-        float pulse = 0.82 + 0.18 * sin(uTime * 3.0);
-        float alpha = (ring + outer + fill) * pulse * uIntensity;
-        if (alpha < 0.01) discard;
-        gl_FragColor = vec4(uColor * (1.2 + ring * 0.5), clamp(alpha, 0.0, 0.88));
+        float dotCenter = smoothstep(0.16, 0.12, r) * 0.65;
+        float ring = smoothstep(0.43, 0.39, r) * smoothstep(0.29, 0.33, r);
+        float outer = smoothstep(0.49, 0.46, r) * smoothstep(0.43, 0.46, r) * 0.65;
+        float fill = smoothstep(0.38, 0.0, r) * 0.24;
+        float pulse = 0.85 + 0.15 * sin(uTime * 3.4);
+        float alpha = (ring + outer + fill + dotCenter) * pulse * uIntensity;
+        if (alpha < 0.02) discard;
+        gl_FragColor = vec4(uColor * (1.05 + ring * 0.35), clamp(alpha, 0.0, 0.88));
       }
     `,
   });

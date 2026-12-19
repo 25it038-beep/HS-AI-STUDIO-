@@ -40,6 +40,7 @@ const CAMERA_PRESETS: Record<
 };
 
 const _raycaster = new THREE.Raycaster();
+const _pieceRaycaster = new THREE.Raycaster();
 const _pointer = new THREE.Vector2();
 const _camOffset = new THREE.Vector3();
 
@@ -230,7 +231,9 @@ export class BattleChessEngine {
 
     // Input listeners
     _raycaster.layers.set(1);
+    this.renderer.domElement.style.cursor = "grab";
     this.renderer.domElement.addEventListener("pointerdown", this.onPointerDown);
+    this.renderer.domElement.addEventListener("pointermove", this.onPointerMove);
     this.renderer.domElement.addEventListener("pointerup", this.onPointerUp);
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
@@ -557,6 +560,7 @@ export class BattleChessEngine {
         );
         const { x, z } = squareToWorld(sq);
         rig.root.position.set(x, 0, z);
+        rig.root.userData.square = sq;
         this.scene.add(rig.root);
         this.piecesBySquare.set(sq, rig);
       }
@@ -585,40 +589,122 @@ export class BattleChessEngine {
     );
   }
 
+  private findSquareFromObject(obj: THREE.Object3D | null): Square | null {
+    let curr: THREE.Object3D | null = obj;
+    while (curr) {
+      if (curr.userData && typeof curr.userData.square === "string") {
+        return curr.userData.square as Square;
+      }
+      curr = curr.parent;
+    }
+    return null;
+  }
+
+  private pickSquare(clientX: number, clientY: number): Square | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+
+    _pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    _pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.camera.updateMatrixWorld();
+
+    // 1. Check actual 3D piece meshes first so clicking on a warrior's body/head/weapon
+    //    always picks THAT piece's square instead of the empty tile behind it.
+    const pieceRoots: THREE.Object3D[] = [];
+    this.piecesBySquare.forEach((rig) => pieceRoots.push(rig.root));
+    if (pieceRoots.length > 0) {
+      _pieceRaycaster.setFromCamera(_pointer, this.camera);
+      const pieceHits = _pieceRaycaster.intersectObjects(pieceRoots, true);
+      if (pieceHits.length > 0) {
+        const pieceSq = this.findSquareFromObject(pieceHits[0].object);
+        if (pieceSq) return pieceSq;
+      }
+    }
+
+    // 2. Fallback to the flat board square hitboxes for empty destination squares.
+    _raycaster.setFromCamera(_pointer, this.camera);
+    const tileHits = _raycaster.intersectObjects(this.arena.squareHitboxes, false);
+    if (tileHits.length > 0) {
+      return (tileHits[0].object.userData.square as Square) ?? null;
+    }
+
+    return null;
+  }
+
+  private setSelectionLift(nextSq: Square | null, prevSq: Square | null) {
+    if (prevSq && prevSq !== nextSq) {
+      const prevRig = this.piecesBySquare.get(prevSq);
+      if (prevRig) {
+        gsap.to(prevRig.model.position, { y: 0, duration: 0.16, ease: "power2.out" });
+      }
+    }
+    if (nextSq) {
+      const rig = this.piecesBySquare.get(nextSq);
+      if (rig) {
+        gsap.to(rig.model.position, { y: 0.16, duration: 0.18, ease: "power2.out" });
+      }
+    }
+  }
+
   private onPointerDown = (e: PointerEvent) => {
     this.pointerDownPos = { x: e.clientX, y: e.clientY };
   };
 
+  private onPointerMove = (e: PointerEvent) => {
+    if (!this.matchActive || this.isAnimating || this.isAIThinking || this.game.isGameOver()) {
+      this.renderer.domElement.style.cursor = "grab";
+      return;
+    }
+    if (e.buttons !== 0) {
+      this.renderer.domElement.style.cursor = "grabbing";
+      return;
+    }
+    if (this.settings.mode === "ai" && this.game.turn() !== this.settings.playerColor) {
+      this.renderer.domElement.style.cursor = "grab";
+      return;
+    }
+    const sq = this.pickSquare(e.clientX, e.clientY);
+    if (!sq) {
+      this.renderer.domElement.style.cursor = "grab";
+      return;
+    }
+    const isTarget = this.selectedSquare !== null && this.legalTargets.includes(sq);
+    const piece = this.game.get(sq);
+    const isMovable = Boolean(piece && piece.color === this.game.turn());
+    this.renderer.domElement.style.cursor = isTarget || isMovable ? "pointer" : "grab";
+  };
+
   private onPointerUp = (e: PointerEvent) => {
+    // Only treat primary click / touch tap as a board interaction
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
     const dist = Math.hypot(
       e.clientX - this.pointerDownPos.x,
       e.clientY - this.pointerDownPos.y
     );
-    // Ignore orbit drags
-    if (dist > 6) return;
+    const maxDrag = e.pointerType === "touch" ? 18 : 14;
+    if (dist > maxDrag) return;
     if (!this.matchActive || this.isAnimating || this.isAIThinking || this.game.isGameOver()) return;
     if (this.settings.mode === "ai" && this.game.turn() !== this.settings.playerColor) return;
 
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    _pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    _pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    _raycaster.setFromCamera(_pointer, this.camera);
-
-    const hits = _raycaster.intersectObjects(this.arena.squareHitboxes, false);
-    if (hits.length === 0) {
+    const sq = this.pickSquare(e.clientX, e.clientY);
+    if (!sq) {
+      const prev = this.selectedSquare;
       this.selectedSquare = null;
       this.legalTargets = [];
       this.captureTargets.clear();
+      this.setSelectionLift(null, prev);
       this.updateHighlights();
       this.emitSnapshot();
       return;
     }
 
-    const sq = hits[0].object.userData.square as Square;
     this.handleSquareClick(sq);
   };
 
   private handleSquareClick(sq: Square) {
+    const prevSelected = this.selectedSquare;
+
     // If clicking a valid destination for currently selected piece
     if (this.selectedSquare && this.legalTargets.includes(sq)) {
       const from = this.selectedSquare;
@@ -632,6 +718,7 @@ export class BattleChessEngine {
         });
         return;
       }
+      this.setSelectionLift(null, from);
       this.executeMove(from, sq);
       return;
     }
@@ -644,12 +731,14 @@ export class BattleChessEngine {
       this.captureTargets = new Set(
         moves.filter((m) => m.captured || m.flags.includes("e")).map((m) => m.to)
       );
+      this.setSelectionLift(sq, prevSelected);
       const { x } = squareToWorld(sq);
       this.audio.playSelect(THREE.MathUtils.clamp((x / 4) * 0.65, -0.7, 0.7));
     } else {
       this.selectedSquare = null;
       this.legalTargets = [];
       this.captureTargets.clear();
+      this.setSelectionLift(null, prevSelected);
     }
 
     this.updateHighlights();
@@ -714,10 +803,12 @@ export class BattleChessEngine {
           this.textures.contactShadowTex
         );
         promotedRig.root.position.set(targetWorld.x, 0, targetWorld.z);
+        promotedRig.root.userData.square = to;
         this.scene.add(promotedRig.root);
         this.piecesBySquare.set(to, promotedRig);
         this.combat.spawnPromotionFlash(targetWorld.x, targetWorld.z);
       } else {
+        attacker.root.userData.square = to;
         this.piecesBySquare.set(to, attacker);
       }
 
@@ -818,6 +909,7 @@ export class BattleChessEngine {
       const rookRig = this.piecesBySquare.get(rookFrom);
       if (rookRig) {
         this.piecesBySquare.delete(rookFrom);
+        rookRig.root.userData.square = rookTo;
         this.piecesBySquare.set(rookTo, rookRig);
         const rw = squareToWorld(rookTo);
         this.combat.animateMove(rookRig, rw.x, rw.z, () => {});
@@ -930,6 +1022,7 @@ export class BattleChessEngine {
 
     if (this.renderer?.domElement) {
       this.renderer.domElement.removeEventListener("pointerdown", this.onPointerDown);
+      this.renderer.domElement.removeEventListener("pointermove", this.onPointerMove);
       this.renderer.domElement.removeEventListener("pointerup", this.onPointerUp);
       this.renderer.domElement.removeEventListener("webglcontextlost", this.handleContextLost);
       this.renderer.domElement.removeEventListener("webglcontextrestored", this.handleContextRestored);

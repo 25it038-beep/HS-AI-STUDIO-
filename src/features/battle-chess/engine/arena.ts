@@ -53,7 +53,12 @@ export function createBattlefieldArena(
   disposables.push(squareGeo);
 
   const hitboxGeo = new THREE.PlaneGeometry(BOARD_SQUARE_SIZE, BOARD_SQUARE_SIZE);
-  const hitboxMat = new THREE.MeshBasicMaterial({ visible: false });
+  const hitboxMat = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
   disposables.push(hitboxGeo, hitboxMat);
 
   const squareHitboxes: THREE.Mesh[] = [];
