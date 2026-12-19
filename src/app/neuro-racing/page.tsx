@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { NeuroRacingShell } from "@/features/neuro-racing";
+import { NeuroRacingApp } from "@/features/neuro-racing";
 
 export const metadata: Metadata = {
-  title: "NEURO RACING — Beyond The Limit | HS AI Solutions",
+  title: "NEURO RACING — 3D Browser Racing by HS AI Solutions",
   description:
-    "Playable 3D racing game engineered by HS AI Solutions featuring realistic 4-wheel vehicle physics, 5 racing environments, dynamic weather, AI drivers, Drift Challenge, Time Attack ghosts, and interactive 3D Garage.",
+    "Race SPECTER X, VANTA GT, PULSE RS, SABLE S, and CIRCUIT 4 across five 3D circuits in NEURO RACING by HS AI Solutions.",
 };
 
 export default function NeuroRacingPage() {
-  return <NeuroRacingShell />;
+  return <NeuroRacingApp />;
 }

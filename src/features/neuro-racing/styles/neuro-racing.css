@@ -1,0 +1,1146 @@
+@font-face {
+  font-family: Manus;
+  src: url('/fonts/ManusCC0-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manus;
+  src: url('/fonts/ManusCC0-Medium.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manus;
+  src: url('/fonts/ManusCC0-Bold.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+
+.neuro-racing-root {
+  --bg: #070a12;
+  --panel: rgba(8, 13, 24, 0.82);
+  --line: rgba(190, 208, 238, 0.2);
+  --white: #f3f7ff;
+  --muted: #8997ad;
+  --cyan: #55e9ff;
+  --amber: #ffb45c;
+  --pink: #f05c8a;
+  --green: #99f4c2;
+  --font: Manus, Inter, system-ui, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.neuro-racing-root *,
+.neuro-racing-root *::before,
+.neuro-racing-root *::after {
+  box-sizing: border-box;
+}
+
+.neuro-racing-root button,
+.neuro-racing-root input {
+  font: inherit;
+  color: inherit;
+}
+
+.neuro-racing-root button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.neuro-racing-root .nr-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.neuro-racing-root .nr-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.neuro-racing-root .screen {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.32s ease, visibility 0s linear 0.32s;
+}
+
+.neuro-racing-root .screen.is-active {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.32s ease;
+}
+
+.neuro-racing-root .screen.is-active button,
+.neuro-racing-root .screen.is-active input {
+  pointer-events: auto;
+}
+
+.neuro-racing-root .boot-screen {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 20px;
+  background: radial-gradient(circle at 50% 42%, #162e52 0, #080c18 52%, #03050a 100%);
+}
+
+.neuro-racing-root .boot-mark {
+  font: 800 56px/1 var(--font);
+  letter-spacing: -0.08em;
+  color: var(--cyan);
+  text-shadow: 0 0 30px #45dfff66;
+}
+
+.neuro-racing-root .boot-mark span {
+  color: var(--amber);
+  font-size: 0.45em;
+  vertical-align: top;
+}
+
+.neuro-racing-root .boot-logo {
+  font-size: clamp(30px, 6vw, 76px);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  transform: skew(-8deg);
+}
+
+.neuro-racing-root .boot-bar {
+  height: 3px;
+  width: min(340px, 60vw);
+  background: #2d3b53;
+  overflow: hidden;
+}
+
+.neuro-racing-root .boot-bar i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--amber));
+  transform-origin: left;
+  transform: scaleX(0.03);
+  transition: transform 0.3s ease;
+}
+
+.neuro-racing-root .boot-label,
+.neuro-racing-root .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.neuro-racing-root .title-screen {
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(5, 8, 16, 0.82) 0 32%, rgba(5, 8, 16, 0.34) 60%, rgba(5, 8, 16, 0.02)),
+    radial-gradient(circle at 72% 52%, #133350 0, transparent 30%),
+    #080b14;
+}
+
+.neuro-racing-root .title-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 0 48%, rgba(77, 230, 255, 0.06) 48.2%, transparent 49%),
+    linear-gradient(180deg, transparent 0 70%, rgba(4, 7, 13, 0.88));
+  pointer-events: none;
+}
+
+.neuro-racing-root .nr-exit-pill {
+  position: absolute;
+  top: calc(18px + var(--safe-t));
+  right: calc(24px + var(--safe-r));
+  z-index: 4;
+  padding: 8px 14px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: rgba(8, 13, 24, 0.65);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.neuro-racing-root .nr-exit-pill:hover,
+.neuro-racing-root .nr-exit-pill:focus-visible {
+  outline: 0;
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.neuro-racing-root .title-grid {
+  position: absolute;
+  inset: 44% -10% -22%;
+  opacity: 0.42;
+  background-image: linear-gradient(rgba(86, 218, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 218, 255, 0.22) 1px, transparent 1px);
+  background-size: 68px 36px;
+  transform: perspective(400px) rotateX(60deg);
+  transform-origin: top;
+  mask-image: linear-gradient(180deg, transparent, black 12%, transparent 90%);
+}
+
+.neuro-racing-root .title-glow {
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  right: 9%;
+  top: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(72, 218, 255, 0.18), transparent 67%);
+  filter: blur(2px);
+}
+
+.neuro-racing-root .title-copy {
+  position: absolute;
+  z-index: 1;
+  left: clamp(26px, 7vw, 112px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(510px, 47vw);
+}
+
+.neuro-racing-root .brand-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.neuro-racing-root .brand-line i {
+  height: 1px;
+  width: 34px;
+  background: var(--cyan);
+}
+
+.neuro-racing-root h1 {
+  margin: 22px 0 8px;
+  font-size: clamp(48px, 8.5vw, 128px);
+  line-height: 0.82;
+  letter-spacing: -0.08em;
+  font-weight: 800;
+  font-style: italic;
+  background: linear-gradient(180deg, #fff 5%, #b9eaff 38%, #55e9ff 72%, #c9f8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(10px 12px 0 rgba(10, 13, 26, 0.6));
+}
+
+.neuro-racing-root .tagline {
+  margin: 0;
+  color: #c8d3e6;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.neuro-racing-root .title-rule {
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  margin: 24px 0;
+  width: 100%;
+}
+
+.neuro-racing-root .main-menu {
+  display: grid;
+  gap: 7px;
+}
+
+.neuro-racing-root .menu-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 16px;
+  color: var(--white);
+  border: 1px solid transparent;
+  text-align: left;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 14px;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.neuro-racing-root .menu-btn b {
+  width: 25px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.neuro-racing-root .menu-btn em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.neuro-racing-root .menu-btn:hover,
+.neuro-racing-root .menu-btn:focus-visible {
+  outline: 0;
+  transform: translateX(9px);
+  background: rgba(72, 216, 255, 0.08);
+  border-color: var(--line);
+}
+
+.neuro-racing-root .menu-btn:hover em,
+.neuro-racing-root .menu-btn:focus-visible em {
+  opacity: 1;
+  color: var(--cyan);
+}
+
+.neuro-racing-root .menu-btn.primary {
+  background: linear-gradient(90deg, rgba(83, 230, 255, 0.18), transparent);
+  border-color: rgba(83, 230, 255, 0.45);
+  color: var(--cyan);
+}
+
+.neuro-racing-root .secondary-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 19px;
+  margin: 22px 0 0;
+  padding-left: 40px;
+}
+
+.neuro-racing-root .secondary-menu button {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.neuro-racing-root .secondary-menu button:hover,
+.neuro-racing-root .secondary-menu button:focus-visible {
+  color: var(--white);
+  outline: 0;
+}
+
+.neuro-racing-root .title-telemetry {
+  position: absolute;
+  right: clamp(30px, 8vw, 120px);
+  bottom: clamp(68px, 13vh, 140px);
+  z-index: 1;
+  display: grid;
+  gap: 7px;
+  min-width: 190px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+
+.neuro-racing-root .title-telemetry b {
+  font-size: 24px;
+  color: var(--white);
+  letter-spacing: 0.03em;
+}
+
+.neuro-racing-root .title-telemetry small {
+  font-size: 9px;
+}
+
+.neuro-racing-root .telemetry-line {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.neuro-racing-root .telemetry-line i {
+  display: block;
+  width: 24px;
+  height: 3px;
+  background: var(--cyan);
+  opacity: 0.6;
+}
+
+.neuro-racing-root .telemetry-line i:nth-child(2) {
+  width: 38px;
+  background: var(--amber);
+}
+
+.neuro-racing-root .telemetry-line i:nth-child(4) {
+  width: 18px;
+  background: var(--pink);
+}
+
+.neuro-racing-root .bottom-bar {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px calc(24px + var(--safe-r)) calc(18px + var(--safe-b)) calc(24px + var(--safe-l));
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.neuro-racing-root .prompts {
+  color: var(--cyan);
+}
+
+.neuro-racing-root .hud-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 7, 14, 0.7), transparent 27%, transparent 70%, rgba(4, 7, 14, 0.46));
+  pointer-events: none;
+}
+
+.neuro-racing-root .hud-top {
+  position: absolute;
+  z-index: 1;
+  left: clamp(18px, 4vw, 60px);
+  right: clamp(18px, 4vw, 60px);
+  top: calc(18px + var(--safe-t));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.neuro-racing-root .hud-top > div {
+  display: grid;
+  gap: 4px;
+}
+
+.neuro-racing-root .hud-top b {
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.neuro-racing-root .hud-top small {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.neuro-racing-root .hud-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: var(--cyan);
+}
+
+.neuro-racing-root .hud-center span:last-child {
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+
+.neuro-racing-root .countdown {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  min-height: 33px;
+}
+
+.neuro-racing-root .hud-right {
+  text-align: right;
+}
+
+.neuro-racing-root .lap-pill {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 10px;
+  background: rgba(10, 15, 28, 0.65);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.neuro-racing-root .lap-pill b {
+  font-size: 11px;
+  color: var(--white);
+}
+
+.neuro-racing-root .speed-readout {
+  position: absolute;
+  left: clamp(20px, 5vw, 75px);
+  bottom: clamp(40px, 9vh, 78px);
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.neuro-racing-root .speed-readout span {
+  font-size: clamp(66px, 9vw, 132px);
+  line-height: 0.8;
+  font-weight: 800;
+  letter-spacing: -0.1em;
+  color: #fff;
+}
+
+.neuro-racing-root .speed-readout small {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+}
+
+.neuro-racing-root .rpm-readout {
+  position: absolute;
+  left: clamp(24px, 5vw, 80px);
+  bottom: clamp(27px, 5vh, 44px);
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.neuro-racing-root .rpm-readout i {
+  display: flex;
+  gap: 3px;
+}
+
+.neuro-racing-root .rpm-readout i b {
+  display: block;
+  width: 18px;
+  height: 5px;
+  background: #364256;
+}
+
+.neuro-racing-root .rpm-readout i b:nth-last-child(-n + 2) {
+  background: var(--amber);
+}
+
+.neuro-racing-root .gear-readout {
+  position: absolute;
+  right: clamp(20px, 5vw, 76px);
+  bottom: clamp(42px, 9vh, 80px);
+  text-align: right;
+  z-index: 1;
+}
+
+.neuro-racing-root .gear-readout span {
+  display: block;
+  font-size: 70px;
+  line-height: 0.8;
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.neuro-racing-root .gear-readout small {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.neuro-racing-root .race-stats {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 30px;
+  display: flex;
+  gap: 28px;
+  z-index: 1;
+  color: var(--muted);
+  text-align: center;
+}
+
+.neuro-racing-root .race-stats div {
+  display: grid;
+  gap: 4px;
+  min-width: 70px;
+}
+
+.neuro-racing-root .race-stats span,
+.neuro-racing-root .race-stats small {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.neuro-racing-root .race-stats b {
+  font-size: 14px;
+  color: var(--white);
+}
+
+.neuro-racing-root .race-stats small {
+  color: var(--cyan);
+}
+
+.neuro-racing-root .boost-card,
+.neuro-racing-root .damage-card,
+.neuro-racing-root .drift-card {
+  position: absolute;
+  z-index: 1;
+  right: clamp(20px, 4vw, 56px);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  display: grid;
+  gap: 6px;
+}
+
+.neuro-racing-root .boost-card {
+  bottom: 160px;
+}
+
+.neuro-racing-root .damage-card {
+  bottom: 113px;
+}
+
+.neuro-racing-root .drift-card {
+  top: 115px;
+  text-align: right;
+}
+
+.neuro-racing-root .boost-card i,
+.neuro-racing-root .damage-card i {
+  display: block;
+  width: 142px;
+  height: 4px;
+  background: #263247;
+}
+
+.neuro-racing-root .boost-card i b,
+.neuro-racing-root .damage-card i b {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--cyan);
+}
+
+.neuro-racing-root .damage-card i b {
+  background: var(--green);
+}
+
+.neuro-racing-root .boost-card small {
+  font-size: 8px;
+}
+
+.neuro-racing-root .boost-card kbd {
+  border: 1px solid #4c5a70;
+  padding: 2px 4px;
+  color: var(--white);
+}
+
+.neuro-racing-root .drift-card b {
+  font-size: 24px;
+  color: var(--amber);
+  letter-spacing: 0.02em;
+}
+
+.neuro-racing-root .drift-card small {
+  color: var(--white);
+}
+
+.neuro-racing-root .pause-button {
+  position: absolute;
+  right: calc(18px + var(--safe-r));
+  top: calc(70px + var(--safe-t));
+  z-index: 2;
+  color: var(--white);
+  font-size: 20px;
+  pointer-events: auto;
+}
+
+.neuro-racing-root .modal-screen {
+  display: grid;
+  place-items: center;
+  background: rgba(2, 5, 12, 0.68);
+  backdrop-filter: blur(12px);
+}
+
+.neuro-racing-root .modal-card {
+  pointer-events: auto;
+  width: min(430px, calc(100vw - 36px));
+  padding: 32px;
+  background: linear-gradient(145deg, rgba(16, 26, 44, 0.96), rgba(5, 9, 18, 0.96));
+  border: 1px solid var(--line);
+  box-shadow: 20px 24px 0 rgba(0, 0, 0, 0.22);
+}
+
+.neuro-racing-root .modal-card.wide {
+  width: min(760px, calc(100vw - 36px));
+}
+
+.neuro-racing-root .modal-card h2 {
+  margin: 10px 0 22px;
+  font-size: 36px;
+  letter-spacing: -0.04em;
+}
+
+.neuro-racing-root .modal-card p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 13px;
+  margin: 0 0 22px;
+}
+
+.neuro-racing-root .settings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.neuro-racing-root .settings-grid fieldset {
+  border: 1px solid var(--line);
+  padding: 14px;
+  min-width: 0;
+}
+
+.neuro-racing-root .settings-grid legend {
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0 6px;
+}
+
+.neuro-racing-root .setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.neuro-racing-root .setting-row input[type='range'] {
+  width: 100px;
+  accent-color: var(--cyan);
+}
+
+.neuro-racing-root .toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--white);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.neuro-racing-root .toggle i {
+  display: block;
+  width: 27px;
+  height: 14px;
+  border-radius: 10px;
+  background: #27354a;
+  position: relative;
+}
+
+.neuro-racing-root .toggle i::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: #708198;
+  transition: 0.18s;
+}
+
+.neuro-racing-root .toggle[aria-pressed='true'] i {
+  background: var(--cyan);
+}
+
+.neuro-racing-root .toggle[aria-pressed='true'] i::after {
+  left: 15px;
+  background: #06101a;
+}
+
+.neuro-racing-root .seg {
+  display: flex;
+  border: 1px solid var(--line);
+}
+
+.neuro-racing-root .seg button {
+  padding: 4px 6px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.neuro-racing-root .seg button[aria-pressed='true'],
+.neuro-racing-root .seg button:hover {
+  background: var(--cyan);
+  color: #05101a;
+}
+
+.neuro-racing-root .garage-preview {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 40% 40%, rgba(64, 232, 255, 0.15), transparent 46%), #080d18;
+}
+
+.neuro-racing-root .garage-car-mark {
+  font-size: 54px;
+  font-style: italic;
+  font-weight: 800;
+  color: var(--cyan);
+  text-shadow: 7px 7px 0 #16263b;
+}
+
+.neuro-racing-root .garage-preview b {
+  display: block;
+  font-size: 24px;
+}
+
+.neuro-racing-root .garage-preview small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  margin-top: 4px;
+}
+
+.neuro-racing-root .nr-selector-group {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.neuro-racing-root .nr-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.neuro-racing-root .nr-chip {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: rgba(8, 13, 24, 0.72);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-align: left;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.neuro-racing-root .nr-chip small {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  opacity: 0.75;
+}
+
+.neuro-racing-root .nr-chip:hover,
+.neuro-racing-root .nr-chip[aria-pressed='true'] {
+  border-color: var(--cyan);
+  background: rgba(85, 233, 255, 0.12);
+  color: var(--white);
+}
+
+.neuro-racing-root .nr-chip[aria-pressed='true'] span {
+  color: var(--cyan);
+}
+
+.neuro-racing-root .upgrade-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 16px;
+}
+
+.neuro-racing-root .upgrade-grid button {
+  padding: 14px;
+  border: 1px solid var(--line);
+  color: var(--cyan);
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.neuro-racing-root .upgrade-grid button:hover {
+  border-color: var(--cyan);
+  background: rgba(85, 233, 255, 0.1);
+}
+
+.neuro-racing-root .upgrade-grid button em {
+  float: right;
+  font-style: normal;
+}
+
+.neuro-racing-root .result-card {
+  text-align: center;
+}
+
+.neuro-racing-root .result-card h2 {
+  margin-bottom: 8px;
+}
+
+.neuro-racing-root .result-score {
+  font-size: 68px;
+  line-height: 1;
+  color: var(--cyan);
+  font-weight: 800;
+  letter-spacing: -0.08em;
+}
+
+.neuro-racing-root .result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 22px 0;
+  text-align: left;
+}
+
+.neuro-racing-root .result-grid div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.neuro-racing-root .result-grid span,
+.neuro-racing-root .result-grid b {
+  display: block;
+}
+
+.neuro-racing-root .result-grid span {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.neuro-racing-root .result-grid b {
+  margin-top: 4px;
+  font-size: 17px;
+}
+
+.neuro-racing-root .modal-card > .menu-btn {
+  margin-top: 4px;
+}
+
+.neuro-racing-root .touch {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.neuro-racing-root .touch-stick {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  margin: -56px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.12s;
+  background: rgba(4, 12, 24, 0.35);
+}
+
+.neuro-racing-root .touch-stick.is-active {
+  opacity: 1;
+}
+
+.neuro-racing-root .touch-stick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px;
+  border-radius: 50%;
+  background: rgba(85, 233, 255, 0.42);
+  border: 1px solid var(--cyan);
+}
+
+.neuro-racing-root .touch-btn {
+  position: absolute;
+  bottom: calc(25px + var(--safe-b));
+  width: 74px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(7, 12, 24, 0.65);
+  color: var(--white);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  pointer-events: auto;
+}
+
+.neuro-racing-root .touch-handbrake {
+  right: 160px;
+}
+
+.neuro-racing-root .touch-boost {
+  right: 72px;
+  color: var(--cyan);
+}
+
+.neuro-racing-root .touch-camera {
+  right: 18px;
+  bottom: calc(84px + var(--safe-b));
+  width: 52px;
+}
+
+.neuro-racing-root.has-touch .touch {
+  display: block;
+}
+
+.neuro-racing-root.has-touch .pause-button {
+  display: none;
+}
+
+.neuro-racing-root .nr-fatal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #070a12;
+  color: #f3f7ff;
+  font-size: 14px;
+  text-align: center;
+  pointer-events: auto;
+}
+
+@media (max-width: 800px) {
+  .neuro-racing-root .title-copy {
+    width: min(580px, calc(100vw - 48px));
+    top: 42%;
+  }
+  .neuro-racing-root .title-telemetry {
+    right: 24px;
+    bottom: 70px;
+    transform: scale(0.8);
+    transform-origin: right bottom;
+  }
+  .neuro-racing-root .settings-grid {
+    grid-template-columns: 1fr;
+  }
+  .neuro-racing-root .race-stats {
+    gap: 10px;
+    bottom: 18px;
+  }
+  .neuro-racing-root .race-stats div {
+    min-width: 53px;
+  }
+  .neuro-racing-root .boost-card {
+    bottom: 142px;
+  }
+  .neuro-racing-root .damage-card {
+    bottom: 98px;
+  }
+  .neuro-racing-root .drift-card {
+    top: 105px;
+  }
+  .neuro-racing-root .hud-top {
+    font-size: 9px;
+  }
+  .neuro-racing-root .hud-top b {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 500px) {
+  .neuro-racing-root .title-copy {
+    top: 45%;
+  }
+  .neuro-racing-root .brand-line span:last-child {
+    display: none;
+  }
+  .neuro-racing-root h1 {
+    font-size: clamp(46px, 15vw, 76px);
+  }
+  .neuro-racing-root .main-menu {
+    gap: 4px;
+  }
+  .neuro-racing-root .menu-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .neuro-racing-root .secondary-menu {
+    padding-left: 38px;
+    gap: 10px;
+  }
+  .neuro-racing-root .title-telemetry {
+    display: none;
+  }
+  .neuro-racing-root .bottom-bar small:last-child {
+    display: none;
+  }
+  .neuro-racing-root .speed-readout {
+    bottom: 126px;
+  }
+  .neuro-racing-root .speed-readout span {
+    font-size: 70px;
+  }
+  .neuro-racing-root .gear-readout {
+    bottom: 126px;
+  }
+  .neuro-racing-root .gear-readout span {
+    font-size: 58px;
+  }
+  .neuro-racing-root .race-stats {
+    display: none;
+  }
+  .neuro-racing-root .boost-card {
+    bottom: 86px;
+    right: 18px;
+  }
+  .neuro-racing-root .damage-card {
+    bottom: 63px;
+    right: 18px;
+  }
+  .neuro-racing-root .drift-card {
+    top: 95px;
+  }
+  .neuro-racing-root .hud-top {
+    top: calc(12px + var(--safe-t));
+    left: 16px;
+    right: 16px;
+  }
+  .neuro-racing-root .hud-center {
+    top: 34px;
+  }
+  .neuro-racing-root .modal-card {
+    padding: 24px;
+  }
+  .neuro-racing-root .modal-card h2 {
+    font-size: 29px;
+  }
+  .neuro-racing-root .result-score {
+    font-size: 56px;
+  }
+  .neuro-racing-root .result-grid {
+    gap: 5px;
+  }
+  .neuro-racing-root .touch-handbrake {
+    right: 152px;
+  }
+  .neuro-racing-root .touch-boost {
+    right: 72px;
+  }
+}

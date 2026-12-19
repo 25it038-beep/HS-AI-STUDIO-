@@ -1,1 +1,1 @@
-export { NeuroRacingShell } from "./components/NeuroRacingShell";
+export { NeuroRacingApp } from "./NeuroRacingApp";
