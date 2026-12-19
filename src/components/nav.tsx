@@ -16,6 +16,7 @@ const LINKS = [
   { href: "/#projects", label: "Projects" },
   { href: "/journey", label: "Endless Journey" },
   { href: "/neuro-arcade", label: "NEURO ARCADE" },
+  { href: "/battle-chess", label: "Battle Chess" },
   { href: PORTFOLIO_URL, label: "Portfolio", external: true },
 ];
 
@@ -85,6 +86,8 @@ export function Nav() {
                   className={`whitespace-nowrap text-[13px] font-medium transition-colors ${
                     l.href === "/neuro-arcade"
                       ? "text-cyan-300 hover:text-cyan-200"
+                      : l.href === "/battle-chess"
+                      ? "text-amber-300 hover:text-amber-200"
                       : "text-white/55 hover:text-white"
                   }`}
                 >

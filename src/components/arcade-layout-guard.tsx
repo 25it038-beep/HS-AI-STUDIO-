@@ -14,9 +14,11 @@ import { FloatingBlackHoleWidget } from "@/components/multiverse/FloatingBlackHo
 
 export function ArcadeLayoutGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isNeuroArcade = pathname?.startsWith("/neuro-arcade") ?? false;
+  const isFullscreenExperience =
+    (pathname?.startsWith("/neuro-arcade") ?? false) ||
+    (pathname?.startsWith("/battle-chess") ?? false);
 
-  if (isNeuroArcade) {
+  if (isFullscreenExperience) {
     return <main>{children}</main>;
   }
 
