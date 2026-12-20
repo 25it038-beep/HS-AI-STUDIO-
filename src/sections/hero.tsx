@@ -133,12 +133,16 @@ export function Hero() {
         </motion.p>
 
         <motion.div
-          className="mt-12 flex flex-wrap items-center gap-4"
+          className="mt-12 flex flex-wrap items-center gap-3"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.85, ease }}
         >
-          <MagneticButton href="#products" lg>
+          <MagneticButton
+            href="#products"
+            lg
+            className="!h-12 !px-5 !text-[14px] whitespace-nowrap sm:!h-[52px] sm:!px-6"
+          >
             Explore My AI Products
           </MagneticButton>
           <MagneticButton
@@ -146,21 +150,25 @@ export function Hero() {
             external={true}
             variant="ghost"
             lg
+            className="!h-12 !px-5 !text-[14px] whitespace-nowrap sm:!h-[52px] sm:!px-6"
           >
             Portfolio ↗
           </MagneticButton>
-          <MagneticButton
-            href="#projects"
-            onClick={(e) => {
-              e.preventDefault();
-              triggerFullscreenExploreVideo();
-            }}
-            variant="ghost"
-            lg
-          >
-            View Applications
-          </MagneticButton>
-          <CliToolsPill />
+          <div className="inline-flex flex-wrap items-center gap-3 sm:flex-nowrap">
+            <MagneticButton
+              href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                triggerFullscreenExploreVideo();
+              }}
+              variant="ghost"
+              lg
+              className="!h-12 !px-5 !text-[14px] whitespace-nowrap sm:!h-[52px] sm:!px-6"
+            >
+              View Applications
+            </MagneticButton>
+            <CliToolsPill />
+          </div>
         </motion.div>
 
         {/* product strip */}
