@@ -7,7 +7,6 @@ import { Footer } from "@/components/footer";
 import { IntroVideo } from "@/components/intro-video";
 import { FullscreenExploreVideo } from "@/components/fullscreen-explore-video";
 import { ContributorFloatingBadge } from "@/components/contributor-floating-badge";
-import { CliToolsPill } from "@/components/cli-tools-pill";
 import { WebsiteAssistantWidget } from "@/components/website-assistant-widget";
 import { MultiverseProvider } from "@/components/multiverse/MultiverseContext";
 import { MultiverseExperience } from "@/components/multiverse/MultiverseExperience";
@@ -37,7 +36,6 @@ export function ArcadeLayoutGuard({ children }: { children: React.ReactNode }) {
       <IntroVideo />
       <FullscreenExploreVideo />
       <ContributorFloatingBadge />
-      <CliToolsPill />
       <WebsiteAssistantWidget />
       <MultiverseExperience />
       <FloatingBlackHoleWidget />

@@ -332,43 +332,38 @@ export function CliToolsPill() {
 
   return (
     <>
-      <div className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2">
-        <motion.button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.97 }}
-          className="group relative inline-flex items-center rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-500 p-[1.5px] shadow-[0_0_28px_rgba(34,211,238,0.45),0_0_12px_rgba(52,211,153,0.3)] transition-shadow duration-300 hover:shadow-[0_0_38px_rgba(34,211,238,0.7),0_0_18px_rgba(52,211,153,0.45)]"
-          aria-label="Open CLI Tools"
-        >
-          <span
-            className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-r from-emerald-400/35 via-cyan-400/35 to-sky-500/35 blur-md animate-pulse"
+      <motion.button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.97 }}
+        className="group relative inline-flex h-14 items-center rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-500 p-[1.5px] shadow-[0_0_28px_rgba(34,211,238,0.45),0_0_12px_rgba(52,211,153,0.3)] transition-shadow duration-300 hover:shadow-[0_0_38px_rgba(34,211,238,0.7),0_0_18px_rgba(52,211,153,0.45)]"
+        aria-label="Open CLI Tools"
+      >
+        <span
+          className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-r from-emerald-400/35 via-cyan-400/35 to-sky-500/35 blur-md animate-pulse"
+          aria-hidden="true"
+        />
+        <span className="relative flex h-full items-center gap-2 rounded-full bg-[#070b12]/95 px-7 text-[15px] font-semibold tracking-tight text-white backdrop-blur-xl">
+          <svg
+            className="h-4 w-4 text-emerald-300 transition-transform duration-300 group-hover:scale-110"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             aria-hidden="true"
-          />
-          <span className="relative flex items-center gap-2 rounded-full bg-[#070b12]/95 px-4 py-2.5 text-xs font-semibold tracking-wide text-white backdrop-blur-xl sm:px-5">
-            <svg
-              className="h-3.5 w-3.5 text-emerald-300 transition-transform duration-300 group-hover:scale-110"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M2.5 4.5L6.5 8l-4 3.5" />
-              <path d="M8.5 11.5h5" />
-            </svg>
-            <span className="whitespace-nowrap">CLI Tools</span>
-            <span className="rounded-full bg-cyan-400/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-200 tabular-nums">
-              {CLI_TOOLS.length}
-            </span>
+          >
+            <path d="M2.5 4.5L6.5 8l-4 3.5" />
+            <path d="M8.5 11.5h5" />
+          </svg>
+          <span className="whitespace-nowrap">CLI Tools</span>
+          <span className="rounded-full bg-cyan-400/15 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-cyan-200 tabular-nums">
+            {CLI_TOOLS.length}
           </span>
-        </motion.button>
-      </div>
+        </span>
+      </motion.button>
       {modal}
     </>
   );

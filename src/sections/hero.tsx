@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { HeroCanvas } from "@/components/visuals/hero-canvas";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { triggerFullscreenExploreVideo } from "@/components/fullscreen-explore-video";
+import { CliToolsPill } from "@/components/cli-tools-pill";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -159,6 +160,7 @@ export function Hero() {
           >
             View Applications
           </MagneticButton>
+          <CliToolsPill />
         </motion.div>
 
         {/* product strip */}
