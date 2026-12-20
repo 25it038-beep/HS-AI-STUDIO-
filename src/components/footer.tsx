@@ -4,6 +4,7 @@ import Link from "next/link";
 import { products } from "@/data/products";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { triggerFullscreenExploreVideo } from "@/components/fullscreen-explore-video";
+import { WorldMapPings } from "@/components/world-map-pings";
 
 export function Footer() {
   return (
@@ -116,7 +117,9 @@ export function Footer() {
           </button>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/8 pt-6 text-xs text-white/35 sm:flex-row">
+        <WorldMapPings />
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/8 pt-6 text-xs text-white/35 sm:flex-row">
           <p>© {new Date().getFullYear()} HS AI Solutions · <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> — Independent AI product studio.</p>
           <p className="font-mono">Engineered by <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> · shipped publicly</p>
         </div>
