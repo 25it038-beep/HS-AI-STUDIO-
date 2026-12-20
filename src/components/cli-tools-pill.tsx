@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "@/components/ui/icons";
-import { useMultiverse } from "@/components/multiverse/MultiverseContext";
 
 interface CliCommand {
   os: "Windows PowerShell" | "Linux / Tails OS";
@@ -165,7 +164,6 @@ function CommandRow({ cmd, isCopied, onCopy }: { cmd: CliCommand; isCopied: bool
 }
 
 export function CliToolsPill() {
-  const { phase } = useMultiverse();
   const [isOpen, setIsOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -192,10 +190,8 @@ export function CliToolsPill() {
     }, 1800);
   }, []);
 
-  if (phase !== "idle") return null;
-
   const modal =
-    typeof document !== "undefined"
+    isOpen && typeof document !== "undefined"
       ? createPortal(
           <AnimatePresence>
             {isOpen ? (
@@ -332,12 +328,10 @@ export function CliToolsPill() {
 
   return (
     <>
-      <motion.button
+      <button
         type="button"
         onClick={() => setIsOpen(true)}
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.97 }}
-        className="group relative inline-flex h-12 shrink-0 items-center rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-500 p-[1.5px] shadow-[0_0_28px_rgba(34,211,238,0.45),0_0_12px_rgba(52,211,153,0.3)] transition-shadow duration-300 hover:shadow-[0_0_38px_rgba(34,211,238,0.7),0_0_18px_rgba(52,211,153,0.45)] sm:h-[52px]"
+        className="group relative inline-flex h-12 shrink-0 items-center rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-500 p-[1.5px] shadow-[0_0_28px_rgba(34,211,238,0.45),0_0_12px_rgba(52,211,153,0.3)] transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_0_38px_rgba(34,211,238,0.7),0_0_18px_rgba(52,211,153,0.45)] active:scale-[0.97] sm:h-[52px]"
         aria-label="Open CLI Tools"
       >
         <span
@@ -363,7 +357,7 @@ export function CliToolsPill() {
             {CLI_TOOLS.length}
           </span>
         </span>
-      </motion.button>
+      </button>
       {modal}
     </>
   );
