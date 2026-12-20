@@ -4,7 +4,7 @@ import Link from "next/link";
 import { products } from "@/data/products";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { triggerFullscreenExploreVideo } from "@/components/fullscreen-explore-video";
-import { WorldMapPings } from "@/components/world-map-pings";
+import { PuzzleCubeTurns } from "@/components/puzzle-cube-turns";
 
 export function Footer() {
   return (
@@ -117,7 +117,7 @@ export function Footer() {
           </button>
         </div>
 
-        <WorldMapPings />
+        <PuzzleCubeTurns />
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/8 pt-6 text-xs text-white/35 sm:flex-row">
           <p>© {new Date().getFullYear()} HS AI Solutions · <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> — Independent AI product studio.</p>

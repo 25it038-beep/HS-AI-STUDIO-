@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const ASCII_SCRIPT_SRC = "https://www.ascii-magic.com/ascii/ascii.js";
-const MAP_COLS = 64;
+const CUBE_COLS = 64;
 const CHAR_WIDTH_RATIO = 0.62;
 const MIN_FONT_PX = 5;
 const MAX_FONT_PX = 12;
@@ -23,30 +23,33 @@ function loadAsciiMagicScript() {
   document.head.appendChild(script);
 }
 
-export function WorldMapPings() {
+function computeFontSize(width: number): number {
+  const available = Math.max(200, width - 24);
+  const next = Math.floor(available / (CUBE_COLS * CHAR_WIDTH_RATIO));
+  return Math.max(MIN_FONT_PX, Math.min(MAX_FONT_PX, next));
+}
+
+export function PuzzleCubeTurns() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [mounted, setMounted] = useState(false);
-  const [fontSize, setFontSize] = useState(11);
+  const [fontSize, setFontSize] = useState<number | null>(null);
 
   useEffect(() => {
     loadAsciiMagicScript();
-    const frame = requestAnimationFrame(() => setMounted(true));
-    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el) return;
 
     const updateSize = (width: number) => {
       if (width <= 0) return;
-      const available = Math.max(200, width - 24);
-      const next = Math.floor(available / (MAP_COLS * CHAR_WIDTH_RATIO));
-      const clamped = Math.max(MIN_FONT_PX, Math.min(MAX_FONT_PX, next));
+      const clamped = computeFontSize(width);
       setFontSize((prev) => (prev === clamped ? prev : clamped));
     };
 
     updateSize(el.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (entry) updateSize(entry.contentRect.width);
@@ -56,7 +59,10 @@ export function WorldMapPings() {
   }, []);
 
   return (
-    <div className="mt-12 border-t border-white/[0.08] pt-10">
+    <div
+      className="mt-12 border-t border-white/[0.08] pt-10"
+      data-piece="puzzle-cube-turns"
+    >
       <div
         ref={containerRef}
         className="relative flex min-h-[200px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060a12] px-3 py-6 sm:min-h-[360px]"
@@ -70,8 +76,9 @@ export function WorldMapPings() {
           aria-hidden="true"
         />
         <div className="relative flex w-full items-center justify-center overflow-x-auto">
-          {mounted ? (
+          {fontSize !== null ? (
             <ascii-art
+              key="puzzle-cube-turns"
               piece="puzzle-cube-turns"
               size={fontSize}
               aria-label="Animated puzzle cube turning its layers"
