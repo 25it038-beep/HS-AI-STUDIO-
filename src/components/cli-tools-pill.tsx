@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { CliToolsGlitchBanner } from "@/components/cli-tools-glitch-banner";
 
 interface CliCommand {
   os: "Windows PowerShell" | "Linux / Tails OS";
@@ -223,32 +224,35 @@ export function CliToolsPill() {
                     aria-hidden="true"
                   />
 
-                  <div className="relative flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
-                    <div>
-                      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300">
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                        <span>HS AI Solutions</span>
+                  <div className="relative space-y-4 border-b border-white/10 px-6 py-5">
+                    <CliToolsGlitchBanner />
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                          <span>HS AI Solutions</span>
+                        </div>
+                        <h2
+                          id="cli-tools-modal-title"
+                          className="mt-1 font-display text-2xl font-semibold tracking-tight text-white"
+                        >
+                          HS AI Solutions CLI Tools
+                        </h2>
+                        <p className="mt-1 text-xs leading-relaxed text-white/55">
+                          One-command installers ready to copy and run in your terminal.
+                        </p>
                       </div>
-                      <h2
-                        id="cli-tools-modal-title"
-                        className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-white"
+                      <button
+                        type="button"
+                        onClick={() => setIsOpen(false)}
+                        aria-label="Close CLI Tools dialog"
+                        className="rounded-full border border-white/12 p-1.5 text-white/55 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white"
                       >
-                        CLI Tools
-                      </h2>
-                      <p className="mt-1 text-xs leading-relaxed text-white/55">
-                        One-command installers ready to copy and run in your terminal.
-                      </p>
+                        <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                          <path d="M4 4l8 8m0-8l-8 8" strokeWidth="1.8" strokeLinecap="round" />
+                        </svg>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsOpen(false)}
-                      aria-label="Close CLI Tools dialog"
-                      className="rounded-full border border-white/12 p-1.5 text-white/55 transition-colors hover:border-white/30 hover:bg-white/5 hover:text-white"
-                    >
-                      <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-                        <path d="M4 4l8 8m0-8l-8 8" strokeWidth="1.8" strokeLinecap="round" />
-                      </svg>
-                    </button>
                   </div>
 
                   <div className="relative flex-1 space-y-4 overflow-y-auto px-6 py-5">
