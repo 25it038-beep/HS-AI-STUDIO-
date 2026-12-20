@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 const ASCII_SCRIPT_SRC = "https://www.ascii-magic.com/ascii/ascii.js";
-const MAP_COLS = 100;
+const MAP_COLS = 64;
 const CHAR_WIDTH_RATIO = 0.62;
-const MIN_FONT_PX = 4;
-const MAX_FONT_PX = 14;
+const MIN_FONT_PX = 5;
+const MAX_FONT_PX = 12;
 
 function loadAsciiMagicScript() {
   if (typeof document === "undefined") return;
@@ -59,23 +59,23 @@ export function WorldMapPings() {
     <div className="mt-12 border-t border-white/[0.08] pt-10">
       <div
         ref={containerRef}
-        className="relative flex min-h-[160px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060a12] px-3 py-6 sm:min-h-[280px]"
+        className="relative flex min-h-[200px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060a12] px-3 py-6 sm:min-h-[360px]"
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
             background:
-              "radial-gradient(ellipse 65% 55% at 50% 50%, rgba(56,189,248,0.14), rgba(16,185,129,0.05) 55%, transparent 80%)",
+              "radial-gradient(ellipse 55% 55% at 50% 50%, rgba(56,189,248,0.12), rgba(16,185,129,0.05) 55%, transparent 80%)",
           }}
           aria-hidden="true"
         />
         <div className="relative flex w-full items-center justify-center overflow-x-auto">
           {mounted ? (
             <ascii-art
-              piece="world-map-pings"
+              piece="puzzle-cube-turns"
               size={fontSize}
-              aria-label="Animated world map with pulsing city pings"
-              className="block leading-none text-sky-300/90 select-none"
+              aria-label="Animated puzzle cube turning its layers"
+              className="block leading-none select-none"
             />
           ) : null}
         </div>
