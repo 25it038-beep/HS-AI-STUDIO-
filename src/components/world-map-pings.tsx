@@ -6,7 +6,7 @@ const ASCII_SCRIPT_SRC = "https://www.ascii-magic.com/ascii/ascii.js";
 const MAP_COLS = 100;
 const CHAR_WIDTH_RATIO = 0.62;
 const MIN_FONT_PX = 4;
-const MAX_FONT_PX = 11;
+const MAX_FONT_PX = 14;
 
 function loadAsciiMagicScript() {
   if (typeof document === "undefined") return;
@@ -26,7 +26,7 @@ function loadAsciiMagicScript() {
 export function WorldMapPings() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
-  const [fontSize, setFontSize] = useState(9);
+  const [fontSize, setFontSize] = useState(11);
 
   useEffect(() => {
     loadAsciiMagicScript();
@@ -57,40 +57,27 @@ export function WorldMapPings() {
 
   return (
     <div className="mt-12 border-t border-white/[0.08] pt-10">
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:gap-12">
-        <div className="space-y-3">
-          <p className="eyebrow text-emerald-400/90">Global Reach</p>
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-[1.75rem]">
-            Shipped for builders worldwide.
-          </h2>
-          <p className="text-sm leading-relaxed text-muted-dark">
-            From desktop automation and local LLM runtimes to browser-based AI
-            games, HS AI Solutions tools are designed to run anywhere.
-          </p>
-        </div>
-
+      <div
+        ref={containerRef}
+        className="relative flex min-h-[160px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060a12] px-3 py-6 sm:min-h-[280px]"
+      >
         <div
-          ref={containerRef}
-          className="relative flex min-h-[160px] w-full items-center justify-center overflow-hidden rounded-2xl border border-white/[0.08] bg-[#060a12] px-3 py-5 sm:min-h-[260px]"
-        >
-          <div
-            className="pointer-events-none absolute inset-0 opacity-40"
-            style={{
-              background:
-                "radial-gradient(ellipse 65% 55% at 50% 50%, rgba(56,189,248,0.14), rgba(16,185,129,0.05) 55%, transparent 80%)",
-            }}
-            aria-hidden="true"
-          />
-          <div className="relative flex w-full items-center justify-center overflow-x-auto">
-            {mounted ? (
-              <ascii-art
-                piece="world-map-pings"
-                size={fontSize}
-                aria-label="Decorative animated world map with pulsing city pings"
-                className="block leading-none text-sky-300/90 select-none"
-              />
-            ) : null}
-          </div>
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 55% at 50% 50%, rgba(56,189,248,0.14), rgba(16,185,129,0.05) 55%, transparent 80%)",
+          }}
+          aria-hidden="true"
+        />
+        <div className="relative flex w-full items-center justify-center overflow-x-auto">
+          {mounted ? (
+            <ascii-art
+              piece="world-map-pings"
+              size={fontSize}
+              aria-label="Animated world map with pulsing city pings"
+              className="block leading-none text-sky-300/90 select-none"
+            />
+          ) : null}
         </div>
       </div>
     </div>
