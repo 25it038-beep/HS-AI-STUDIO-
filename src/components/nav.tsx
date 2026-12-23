@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useScroll } from "framer-motion";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { HsLogo } from "@/components/ui/HsLogo";
 import { triggerFullscreenExploreVideo } from "@/components/fullscreen-explore-video";
 import { NotificationBell } from "@/components/notification-bell";
 
@@ -53,9 +54,8 @@ export function Nav() {
             className="group flex items-center gap-2.5"
             onClick={() => setOpen(false)}
           >
-            <span className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-lg bg-paper text-[11px] font-bold tracking-tight text-ink">
-              <span className="absolute -inset-1 -translate-x-6 bg-gradient-to-r from-transparent via-black/20 to-transparent opacity-0 transition-all duration-500 group-hover:translate-x-6 group-hover:opacity-100" />
-              HS
+            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-[#c8a96a]/30 transition-transform duration-300 group-hover:scale-105">
+              <HsLogo className="h-full w-full" />
             </span>
             <div className="flex flex-col">
               <span className="font-display text-[14px] font-semibold tracking-[0.14em] leading-tight text-white">

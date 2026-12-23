@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { products } from "@/data/products";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { HsLogo } from "@/components/ui/HsLogo";
 import { triggerFullscreenExploreVideo } from "@/components/fullscreen-explore-video";
 import { PuzzleCubeTurns } from "@/components/puzzle-cube-turns";
 
@@ -13,8 +14,8 @@ export function Footer() {
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="max-w-xs">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-paper text-[10px] font-bold text-ink">
-                HS
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-[#c8a96a]/30">
+                <HsLogo className="h-full w-full" />
               </span>
               <span className="font-display text-[14px] font-semibold tracking-[0.14em]">
                 HS AI Solutions

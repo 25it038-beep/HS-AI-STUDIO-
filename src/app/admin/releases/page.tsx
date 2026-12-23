@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { HsLogo } from "@/components/ui/HsLogo";
 
 export default function AdminReleasesPage() {
   const [adminKey, setAdminKey] = useState("");
@@ -144,8 +145,8 @@ export default function AdminReleasesPage() {
           className="w-full max-w-md rounded-2xl border border-white/10 bg-[#12111b] p-8 shadow-2xl"
         >
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-xs font-bold text-black">
-              HS
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-[#c8a96a]/30">
+              <HsLogo className="h-full w-full" />
             </span>
             <span className="font-display text-sm font-semibold tracking-wider text-white">
               HS AI Solutions Admin
@@ -377,8 +378,8 @@ export default function AdminReleasesPage() {
                 System Push Notification Preview
               </span>
               <div className="mt-3 flex items-start gap-3 rounded-xl border border-white/15 bg-black/80 p-3.5 shadow-2xl backdrop-blur-md">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-black">
-                  HS
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg ring-1 ring-[#c8a96a]/30">
+                  <HsLogo className="h-full w-full" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
