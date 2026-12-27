@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 const INTRO_VIDEO = "/videos/intro-hs.mp4";
 
 export function IntroVideo() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [needsGesture, setNeedsGesture] = useState(false);
 
