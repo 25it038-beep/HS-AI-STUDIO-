@@ -1,5 +1,0 @@
-# Exclude installers exceeding Cloudflare Workers' 25 MiB per-file static asset limit
-downloads/Pendulum-Setup-0.1.0.exe
-downloads/pendulum-setup.exe
-downloads/Electron-AI-Standalone-NoOllama.zip
-downloads/Gravity_LLM_HS_AI_Solutions_Portable.zip
