@@ -40,8 +40,8 @@ export {
 
 export function resolveLocalNeuroInstallerPath(fileName = NEURO_FILE_NAME): string | null {
   const candidates = [
-    path.join(process.cwd(), "public", "downloads", fileName),
-    path.join(process.cwd(), fileName),
+    path.join(/*turbopackIgnore: true*/ process.cwd(), "public", "downloads", fileName),
+    path.join(/*turbopackIgnore: true*/ process.cwd(), fileName),
   ];
 
   for (const candidate of candidates) {
