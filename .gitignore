@@ -46,3 +46,7 @@ public/downloads/Gravity_LLM_HS_AI_Solutions_Portable.zip
 # local data store (notifications, logs, subscriptions)
 .data/
 .data/*
+
+# cloudflare / opennext
+.open-next/
+.wrangler/
