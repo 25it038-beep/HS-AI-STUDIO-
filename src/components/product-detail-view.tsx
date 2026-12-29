@@ -527,6 +527,210 @@ export function ProductDetailView({ product }: { product: ProductDetail }) {
         </section>
       ) : null}
 
+      {/* NEURO Cloud models */}
+      {product.cloudModels ? (
+        <section className="border-t border-white/[0.07] bg-paper py-24 text-ink">
+          <div className="container-x">
+            <SectionHeading
+              eyebrow="NEURO Cloud Models"
+              theme="light"
+              title="Verified models built for engineering"
+            />
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {product.cloudModels.map((m, i) => (
+                <motion.div
+                  key={m.name}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05, duration: 0.45 }}
+                  className="flex flex-col justify-between rounded-2xl border border-ink/10 bg-white/80 p-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
+                        style={{ borderColor: `${product.accent}66`, color: product.accent }}
+                      >
+                        {m.tier} Tier
+                      </span>
+                      {m.isDefault ? (
+                        <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white">
+                          Default
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-4 text-[17px] font-semibold text-ink">{m.name}</p>
+                    <p className="mt-2 font-mono text-[12px] text-ink/60">{m.spec}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* pricing & token plans */}
+      {product.pricingPlans ? (
+        <section className="border-t border-white/[0.07] bg-ink py-24 text-white">
+          <div className="container-x">
+            <SectionHeading
+              eyebrow="Pricing & Token Plans"
+              title="Flexible cloud plans & non-expiring packs"
+            />
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {product.pricingPlans.map((plan, i) => (
+                <motion.div
+                  key={plan.name}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.06, duration: 0.5 }}
+                  className={`flex flex-col rounded-2xl border p-7 ${
+                    plan.highlighted
+                      ? "bg-white/[0.05] shadow-2xl"
+                      : "border-white/10 bg-white/[0.02]"
+                  }`}
+                  style={plan.highlighted ? { borderColor: `${product.accent}88` } : undefined}
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="font-display text-2xl font-semibold text-white">{plan.name}</p>
+                    {plan.highlighted ? (
+                      <span
+                        className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink"
+                        style={{ background: product.accent }}
+                      >
+                        Popular
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-4 font-display text-3xl font-bold text-white">{plan.price}</p>
+                  <div className="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-white/50">Monthly Tokens</span>
+                      <span className="font-mono text-white/90">{plan.tokens}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-white/50">Rate Limit</span>
+                      <span className="font-mono text-white/90">{plan.rateLimit}</span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {product.tokenPacks ? (
+              <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+                <p className="eyebrow text-white/45">Non-Expiring Token Packs</p>
+                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                  {product.tokenPacks.map((pack) => (
+                    <div
+                      key={pack.name}
+                      className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-5 py-4"
+                    >
+                      <div>
+                        <p className="text-sm font-semibold text-white">{pack.name}</p>
+                        <p className="font-mono text-xs text-white/50">{pack.tokens} tokens</p>
+                      </div>
+                      <span className="font-display text-xl font-bold" style={{ color: product.accent }}>
+                        {pack.price}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {product.billingNote ? (
+                  <p className="mt-5 text-xs leading-relaxed text-white/45">{product.billingNote}</p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {/* keyboard shortcuts & security architecture */}
+      {product.shortcuts || product.securityHighlights ? (
+        <section className="border-t border-white/[0.07] bg-paper py-24 text-ink">
+          <div className="container-x grid gap-12 lg:grid-cols-2">
+            {product.shortcuts ? (
+              <div>
+                <SectionHeading eyebrow="Workflow Speed" theme="light" title="Keyboard shortcuts" />
+                <div className="mt-8 overflow-hidden rounded-2xl border border-ink/10 bg-white/80">
+                  <table className="w-full text-left text-sm">
+                    <tbody className="divide-y divide-ink/10">
+                      {product.shortcuts.map((s) => (
+                        <tr key={s.key}>
+                          <td className="py-3.5 px-5">
+                            <kbd className="rounded-md border border-ink/15 bg-ink/5 px-2.5 py-1 font-mono text-xs font-semibold text-ink">
+                              {s.key}
+                            </kbd>
+                          </td>
+                          <td className="py-3.5 px-5 text-[14px] text-ink/75">{s.action}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : null}
+
+            {product.securityHighlights ? (
+              <div>
+                <SectionHeading eyebrow="Security Architecture" theme="light" title="Built for trust" />
+                <ul className="mt-8 space-y-3">
+                  {product.securityHighlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 rounded-xl border border-ink/10 bg-white/80 p-4 text-[14px] leading-relaxed text-ink/75"
+                    >
+                      <span
+                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                        style={{ background: product.accent }}
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {/* roadmap & attribution */}
+      {product.roadmap || product.attribution ? (
+        <section className="border-t border-white/[0.07] bg-ink py-20 text-white">
+          <div className="container-x grid gap-10 lg:grid-cols-2">
+            {product.roadmap ? (
+              <div>
+                <p className="eyebrow text-white/45">Current Roadmap</p>
+                <ul className="mt-5 space-y-3">
+                  {product.roadmap.map((item, idx) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-[14px] leading-relaxed text-white/75"
+                    >
+                      <span className="font-mono text-xs" style={{ color: product.accent }}>
+                        0{idx + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {product.attribution ? (
+              <div>
+                <p className="eyebrow text-white/45">Attribution &amp; Licensing</p>
+                <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-6 text-[14px] leading-relaxed text-white/70">
+                  {product.attribution}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
       {/* AI capabilities + technology */}
       <section className="border-t border-white/[0.07] bg-ink py-24">
         <div className="container-x grid gap-14 lg:grid-cols-2">

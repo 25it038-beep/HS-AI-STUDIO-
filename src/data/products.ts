@@ -30,6 +30,14 @@ export interface ProductDetail extends Product {
   useCases: { title: string; description: string }[];
   technicalSpecs?: { property: string; value: string }[];
   batLaunchers?: { file: string; title: string; desc: string; command?: string }[];
+  cloudModels?: { name: string; tier: string; spec: string; isDefault?: boolean }[];
+  pricingPlans?: { name: string; price: string; tokens: string; rateLimit: string; highlighted?: boolean }[];
+  tokenPacks?: { name: string; tokens: string; price: string }[];
+  billingNote?: string;
+  shortcuts?: { key: string; action: string }[];
+  securityHighlights?: string[];
+  attribution?: string;
+  roadmap?: string[];
 }
 
 export const products: ProductDetail[] = [
@@ -37,105 +45,143 @@ export const products: ProductDetail[] = [
     id: "neuro-code",
     number: "00",
     name: "NEURO Code",
-    tagline: "Autonomous AI Software Engineering · From One Prompt to a Working Product",
+    tagline: "Your AI Engineer. Your Development Universe.",
     description:
-      "An autonomous AI software engineering platform developed by HS AI Solutions that researches, plans, builds, executes, tests, and delivers software products inside an isolated Linux virtual machine. From a single prompt, NEURO Code handles requirements, multi-file codebases, real shell execution, verification, and packaged deliverables.",
-    long: "NEURO Code by HS AI Solutions is an autonomous AI software engineering platform built to turn a single prompt into a working product. Operating inside its own isolated Linux virtual machine, NEURO Code follows a structured nine-step engineering workflow: understanding instructions, researching documentation and frameworks, creating a reviewable implementation plan, operating its sandboxed Linux workspace, writing and managing full multi-file codebases, executing real terminal commands, compiling applications and multi-format artifacts, testing and debugging root causes, and delivering a running preview alongside organized downloadable project files. Designed for full-stack software engineering, it coordinates frontend interfaces, backend APIs, database modeling, technical research briefs, and document outputs (PDFs, presentations, spreadsheets, and assets) in one cohesive workflow.",
-    category: "AUTONOMOUS AI SOFTWARE ENGINEERING",
+      "NEURO Code is a professional, VS Code-compatible AI development environment built on Eclipse Theia, powered by NEURO Cloud — combining full IDE engineering workflows with Copilot-style inline editing, autonomous agent assistance, and one-click GitHub & deployment integrations.",
+    long: "NEURO Code gives developers and teams a complete, familiar IDE experience enhanced with deeply integrated AI engineering powered by NEURO Cloud. Unlike standalone chatbots, NEURO Code connects AI directly to your editor, diagnostics, terminal, and project workflow — while keeping all AI provider credentials, usage metering, and account entitlements securely on the backend. Whether you want to write code manually with ghost-text autocomplete, refactor selected functions through side-by-side diffs, run terminal commands across multiple languages, or connect GitHub and cloud deployment platforms (Render, Vercel, Netlify, Railway), NEURO Code puts your entire development lifecycle in one workspace.",
+    category: "AI-NATIVE DESKTOP & CLOUD CODE IDE",
     url: "https://neurocode-six.vercel.app/",
     status: "live",
     collaboratorOnly: false,
     features: [
-      "Autonomous Development: Breaks complex product requests into sequenced engineering tasks with context-aware multi-file editing and iterative self-correction",
-      "Virtual Machine Control: Isolated Linux environment equipped with real shell access, dependency installation, and live preview server hosting",
-      "Full-Stack Engineering: Builds frontend applications, backend services, RESTful APIs, structured schemas, and production build configurations",
-      "Intelligent Research: Synthesizes online documentation, libraries, frameworks, and stack comparisons into structured technical briefs",
-      "Multi-Format Creation: Generates PDF reports, PowerPoint presentations, spreadsheets, and integrated project assets alongside source code",
-      "Testing and Debugging: Executes TypeScript checks, lint rules, unit tests, and build verification directly inside the VM with root-cause diagnosis",
-      "Nine-Step Engineering Workflow: Transparent progression from requirements.md and implementation-plan.md to verified deliverables and project-bundle.zip",
+      "Monaco Code Editor: Syntax highlighting, IntelliSense, code folding, multi-tab editing, split views, minimap, breadcrumbs, find & replace, and multiple cursors",
+      "Full Developer Workbench: File Explorer, global Workspace Search, Source Control / Git, Problems & Output panels, Tasks, Keymaps, Preferences, and Integrated Browser Preview (mini-browser)",
+      "Debugger & Language Support: Debug Adapter Protocol (@theia/debug), built-in Java/JS/C++/C#/TS/Python tooling, plus Open VSX extension marketplace (@theia/vsx-registry)",
+      "Real Interactive Terminal: Full node-pty PowerShell/shell terminal with multi-language Run support (Python, JavaScript, TypeScript, C, C++, Java, Rust, Go, PHP, C#/.NET, PowerShell, Bash)",
+      "Command Palette & Workspaces: Fast keyboard-driven navigation, multi-folder workspaces, and customizable settings",
+      "Ghost-Text Inline Completion: Context-aware autocomplete with 320ms debouncing, request cancellation, sequence race-guard protection, and LRU caching (Tab accept, Escape dismiss, Alt+\\ trigger)",
+      "Inline AI Editing (Ctrl+I): Refactor, fix bugs, optimize performance, add error handling, generate tests, add docs, or audit security — previewed in a native side-by-side Diff with explicit Accept / Reject",
+      "NEURO Chat (Ctrl+Shift+I): Streaming responses with active file/selection context, Open Tabs awareness, Copy / Insert / Apply / New File buttons, Stop button, and slash commands (/explain, /fix, /refactor, /test, /doc, /optimize, /review)",
+      "NEURO Agent Mode (Ctrl+Alt+N): Multi-step engineering assistance with workspace file creation, terminal command execution, and modal confirmation gates for destructive commands",
     ],
     technologies: [
-      "Isolated Linux VM",
-      "Full-Stack TypeScript",
-      "React & Express APIs",
-      "Shell & Toolchain Control",
-      "Automated Build & Testing",
-      "Multi-Format Artifact Engine",
-      "Web Platform",
+      "Eclipse Theia",
+      "Monaco Editor (MIT)",
+      "Open VSX (EPL-2.0)",
+      "FastAPI",
+      "PostgreSQL 16",
+      "Redis 8.1",
+      "Clerk RS256",
+      "Razorpay",
+      "node-pty",
+      "Debug Adapter Protocol",
+      "Fernet Encryption",
     ],
     accent: "#D6B46A",
     preview: "neuro-code",
     flow: [
       {
-        step: "01 · Understand user instructions",
-        detail: "Parses product goals, edge cases, and constraints from plain language into requirements.md.",
+        step: "01 · Open your workspace",
+        detail: "Launch multi-folder projects in Eclipse Theia with Monaco Editor, Git, Debug Adapter Protocol, and Open VSX extensions.",
       },
       {
-        step: "02 · Research requirements",
-        detail: "Reviews framework documentation, APIs, libraries, and design patterns into research-notes.md.",
+        step: "02 · Code with Ghost-Text autocomplete",
+        detail: "Context-aware inline suggestions with 320ms debouncing, cancellation, sequence race-guard protection, and LRU caching.",
       },
       {
-        step: "03 · Create an implementation plan",
-        detail: "Structures architecture, milestones, data models, and file layout in implementation-plan.md.",
+        step: "03 · Refactor via Inline AI Edit (Ctrl+I)",
+        detail: "Select code to fix, optimize, test, document, or audit — always previewed in a native side-by-side Diff with explicit Accept / Reject.",
       },
       {
-        step: "04 · Operate its Linux virtual machine",
-        detail: "Works inside an isolated Linux sandbox (/workspace/project) equipped with real developer tools.",
+        step: "04 · Collaborate in NEURO Chat (Ctrl+Shift+I)",
+        detail: "Stream responses with active file, selection, and open-tab context plus /explain, /fix, /refactor, /test, /doc, /optimize, and /review.",
       },
       {
-        step: "05 · Write and manage project files",
-        detail: "Creates, edits, refactors, and organizes multi-file codebases across frontend, backend, and docs.",
+        step: "05 · Execute with Agent Mode (Ctrl+Alt+N)",
+        detail: "Run multi-step workspace edits and terminal commands behind modal confirmation gates for destructive operations.",
       },
       {
-        step: "06 · Execute terminal commands",
-        detail: "Installs packages, runs generators, compiles assets, and reacts directly to stdout, stderr, and exit codes.",
-      },
-      {
-        step: "07 · Build applications",
-        detail: "Compiles production bundles, starts local preview servers, and generates PDF, slide, or spreadsheet artifacts.",
-      },
-      {
-        step: "08 · Test and debug",
-        detail: "Runs type checks, unit tests, and builds, fixing root causes iteratively until verification passes cleanly.",
-      },
-      {
-        step: "09 · Deliver completed projects",
-        detail: "Hands over a running preview and organized downloadable project files (project-bundle.zip).",
+        step: "06 · Ship via NEURO Cloud",
+        detail: "Connect Fernet-encrypted GitHub, Render, Vercel, Netlify, and Railway tokens to push code, trigger deploys, and inspect status.",
       },
     ],
     capabilities: [
-      "End-to-end task decomposition and context-aware multi-file editing",
-      "Isolated Linux virtual machine execution with real shell and port control",
-      "Frontend and backend architecture, API design, and database modeling",
-      "Framework documentation synthesis and structured technical research notes",
-      "Multi-format creation of PDF reports, slide decks, spreadsheets, and assets",
-      "Automated type checking, unit testing, and root-cause build verification",
-      "Live preview server hosting and downloadable project bundle delivery",
+      "Ghost-Text Inline Completion with 320ms debounce, race-guard protection, and LRU cache",
+      "Side-by-side native Diff previews for Inline AI Editing (never silently overwrites)",
+      "Streaming NEURO Chat with Open Tabs awareness and 7 built-in slash commands",
+      "NEURO Agent Mode with workspace file creation, terminal control, and safety confirmation gates",
+      "Diagnostics Quick-Fix lightbulb CodeAction directly on real compiler and editor errors",
+      "Automatic privacy exclusion for .env, .pem, .key, id_rsa, secrets.json, and credentials.json",
+      "Multi-language terminal Run support across 12 languages via node-pty",
+      "One-click GitHub & cloud deployment integrations (Render, Vercel, Netlify, Railway)",
     ],
     useCases: [
       {
-        title: "One-prompt full-stack apps",
-        description: "Turn open-ended product ideas into structured React, TypeScript, and Express web applications with verified builds.",
+        title: "Full IDE daily engineering",
+        description: "Write, debug, search, manage Git, and preview apps inside a VS Code-compatible Eclipse Theia workbench with Open VSX extensions.",
       },
       {
-        title: "Sandboxed execution & debugging",
-        description: "Install packages, run commands, inspect real compiler and test output, and resolve errors inside an isolated Linux VM.",
+        title: "Safe Copilot-style refactoring",
+        description: "Apply inline edits, bug fixes, tests, docs, and security audits via explicit side-by-side Diff Accept / Reject workflows.",
       },
       {
-        title: "Technical research & planning",
-        description: "Review library compatibility, architectural trade-offs, and sequenced implementation plans before writing production files.",
+        title: "Multi-step autonomous tasks",
+        description: "Delegate workspace file creation and terminal builds to Agent Mode while keeping modal gates on destructive commands.",
       },
       {
-        title: "Code & multi-format deliverables",
-        description: "Ship source code, compiled production bundles, PDF reports, presentations, and spreadsheets from a single workflow.",
+        title: "GitHub & one-click deployments",
+        description: "List repos, push files, trigger deploys, and inspect live status across Render, Vercel, Netlify, and Railway with encrypted tokens.",
       },
     ],
     technicalSpecs: [
-      { property: "Application Category", value: "Developer Application · Autonomous AI Engineering" },
-      { property: "Operating Environment", value: "Web, Isolated Linux Virtual Machine" },
-      { property: "Workflow Architecture", value: "Nine-step autonomous engineering pipeline" },
-      { property: "Primary Deliverables", value: "Running preview, source tree, project-bundle.zip, PDFs/slides/sheets" },
-      { property: "Live Deployment", value: "https://neurocode-six.vercel.app/" },
+      { property: "Publisher", value: "HS AI Solutions" },
+      { property: "Category", value: "AI-Native Desktop & Cloud Code IDE" },
+      { property: "Open-Source Foundation", value: "Eclipse Theia (EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0), Monaco Editor (MIT), Open VSX (EPL-2.0)" },
+      { property: "Centralized AI Gateway", value: "FastAPI + PostgreSQL 16 + Redis 8.1 on Render (https://neuro-cloud-api-2nio.onrender.com)" },
+      { property: "Authentication", value: "Clerk RS256 with 30-day rotating device-bound refresh tokens in SecretStorage" },
+      { property: "Cloud Integrations", value: "GitHub, Render, Vercel, Netlify, Railway (Fernet-encrypted server-side tokens)" },
+      { property: "Terminal Languages", value: "Python, JS, TS, C, C++, Java, Rust, Go, PHP, C#/.NET, PowerShell, Bash" },
+      { property: "Context Privacy Exclusions", value: ".env, .pem, .key, id_rsa, secrets.json, credentials.json" },
+      { property: "Live Website", value: "https://neurocode-six.vercel.app/" },
+    ],
+    cloudModels: [
+      { name: "NEURO Lightning 30B", tier: "Free", spec: "32K output · tool calling", isDefault: true },
+      { name: "NEURO Inkling 2 Mini (Fast)", tier: "Free", spec: "Fast inline completions · 16K output · tool calling" },
+      { name: "NEURO Omni 30B Reasoning", tier: "Pro", spec: "32K output · tools + vision" },
+      { name: "NEURO Laguna XS 2.1 (Code)", tier: "Pro", spec: "32K output · tools" },
+      { name: "NEURO Super VL 120B", tier: "Ultra", spec: "32K output · tools + vision" },
+    ],
+    pricingPlans: [
+      { name: "Free", price: "₹0 / month", tokens: "10,000,000 (10M)", rateLimit: "30 RPM / 300K TPM" },
+      { name: "Pro", price: "₹499 / month", tokens: "100,000,000 (100M)", rateLimit: "90 RPM / 1M TPM", highlighted: true },
+      { name: "Ultra", price: "₹1,499 / month", tokens: "400,000,000 (400M)", rateLimit: "200 RPM / 2.5M TPM" },
+    ],
+    tokenPacks: [
+      { name: "Starter Top-Up", tokens: "10M", price: "₹149" },
+      { name: "Power Pack", tokens: "50M", price: "₹499" },
+      { name: "Studio Pack", tokens: "250M", price: "₹1,999" },
+    ],
+    billingNote: "Billing powered by Razorpay (currently Test Mode) with server-side signature verification, idempotent webhooks, and separate subscription/purchased token balances.",
+    shortcuts: [
+      { key: "Ctrl+I", action: "Inline AI Edit (side-by-side Diff preview)" },
+      { key: "Ctrl+Shift+I", action: "Open NEURO Chat" },
+      { key: "Ctrl+Alt+N", action: "Open NEURO Agent Mode" },
+      { key: "Alt+\\", action: "Trigger Inline Completion" },
+      { key: "Tab / Escape", action: "Accept / Dismiss Ghost-Text Suggestion" },
+    ],
+    securityHighlights: [
+      "Zero AI provider API keys or Clerk secrets embedded in the desktop executable or extensions.",
+      "Argon2id password hashing, Clerk RS256 verification, short-lived JWT access tokens, and rotating refresh tokens with reuse detection.",
+      "Fernet encryption at rest for all upstream AI provider keys and user GitHub/deployment tokens.",
+      "Atomic token reservations (SELECT ... FOR UPDATE), audit logging, RBAC Admin Control Center, and strict CORS allowlists.",
+      "Sensitive files (.env, .pem, .key, id_rsa, secrets.json, credentials.json) are automatically excluded from AI context.",
+    ],
+    attribution:
+      "Built on Eclipse Theia (EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0), Monaco Editor (MIT), and Open VSX (EPL-2.0). NEURO Code branding, AI extensions, and NEURO Cloud SaaS platform are developed by HS AI Solutions.",
+    roadmap: [
+      "Remote Linux VM WebSocket PTY gateway & cloud workspace sync (interface defined via neuro-vm-adapter).",
+      "Authenticode-signed custom Windows installer (NEURO-Code-Setup.exe) upon provisioning MSVC Build Tools and a signing certificate.",
+      "Razorpay live-mode activation after final payment test verification.",
     ],
   },
   {
