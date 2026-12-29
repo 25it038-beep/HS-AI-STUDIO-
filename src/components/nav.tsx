@@ -63,7 +63,7 @@ export function Nav() {
                 HS AI Solutions
               </span>
               <span className="text-[9.5px] font-mono tracking-wider text-white/50">
-                Harshan Seliyan B S
+                Founder: Harshan Seliyan B S
               </span>
             </div>
           </Link>
@@ -195,7 +195,7 @@ export function Nav() {
                 Explore the ecosystem <ArrowUpRight className="h-4 w-4" />
               </button>
               <p className="text-xs font-mono text-white/45">
-                Engineered by Harshan Seliyan B S
+                Founder: Harshan Seliyan B S
               </p>
             </motion.div>
           </motion.div>

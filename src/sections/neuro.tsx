@@ -413,7 +413,7 @@ export function NeuroSection() {
                 &ldquo;An intelligent workspace designed to help you think, automate, create, and accomplish more.&rdquo;
               </p>
               <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-muted-dark">
-                NEURO is a floating desktop AI assistant and automation notch for Windows, built by Harshan Seliyan (HS AI Solutions). It sits unobtrusively at the top of your screen and expands on hover or shortcut to give you instant access to AI chat, on-device voice interaction, desktop and browser automation, and live system widgets without leaving your workflow.
+                NEURO is a floating desktop AI assistant and automation notch for Windows, built by HS AI Solutions. It sits unobtrusively at the top of your screen and expands on hover or shortcut to give you instant access to AI chat, on-device voice interaction, desktop and browser automation, and live system widgets without leaving your workflow.
               </p>
             </Reveal>
 

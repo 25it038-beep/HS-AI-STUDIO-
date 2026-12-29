@@ -234,7 +234,7 @@ export const SOLUTION_CATEGORIES: SolutionCategory[] = [
       "Voice-first desktop assistance powered by local Whisper STT and Kokoro TTS.",
       "Side-by-side comparison and routing across multiple AI models.",
     ],
-    productIds: ["neuro", "gravity-llm", "galaxy-vision", "electron", "hsbot"],
+    productIds: ["neuro-code", "neuro", "gravity-llm", "galaxy-vision", "electron", "hsbot"],
   },
   {
     id: "software-application-development",
@@ -274,7 +274,7 @@ export const SOLUTION_CATEGORIES: SolutionCategory[] = [
       "Zero-trace terminal reasoning on Linux and Tails OS environments.",
       "Lightweight local coding companions and sandboxed script validation.",
     ],
-    productIds: ["july-llm", "domcode-llm", "hs-code"],
+    productIds: ["neuro-code", "july-llm", "domcode-llm", "hs-code"],
   },
   {
     id: "intelligent-automation",
@@ -319,6 +319,7 @@ export const SOLUTION_CATEGORIES: SolutionCategory[] = [
 ];
 
 export const FEATURED_PRODUCT_IDS = [
+  "neuro-code",
   "neuro",
   "july-llm",
   "gravity-llm",
@@ -337,6 +338,7 @@ export const PRODUCT_FILTER_CATEGORIES: ProductFilterCategory[] = [
 ];
 
 const PRODUCT_CATEGORY_MAP: Record<string, ProductFilterCategory[]> = {
+  "neuro-code": ["Developer Tools", "AI Products"],
   neuro: ["AI Products", "Productivity"],
   "july-llm": ["Developer Tools", "AI Products", "Research & Experimental Projects"],
   "gravity-llm": ["AI Products", "Developer Tools"],
@@ -353,6 +355,7 @@ const PRODUCT_CATEGORY_MAP: Record<string, ProductFilterCategory[]> = {
 };
 
 const PRODUCT_PRIMARY_LABEL: Record<string, Exclude<ProductFilterCategory, "All">> = {
+  "neuro-code": "Developer Tools",
   neuro: "AI Products",
   "july-llm": "Developer Tools",
   "gravity-llm": "AI Products",

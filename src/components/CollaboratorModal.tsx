@@ -303,13 +303,13 @@ export function CollaboratorModal({
                       required
                       value={collaboratorId}
                       onChange={(e) => setCollaboratorId(e.target.value)}
-                      placeholder={`e.g. Harshan${COLLABORATOR_SUFFIX}`}
+                      placeholder={`e.g. Member${COLLABORATOR_SUFFIX}`}
                       className="w-full rounded-xl border-2 border-emerald-500/40 bg-black/80 px-4 py-3.5 font-mono text-sm text-white placeholder-zinc-500 transition-all focus:border-emerald-400 focus:bg-black focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
                     />
                   </div>
 
                   <p className="mt-2 text-[11.5px] leading-relaxed text-zinc-400">
-                    Collaborator IDs are issued personally by <strong>Harshan Seliyan B S</strong> (Founder &amp; Lead AI Engineer, HS AI Solutions).
+                    Collaborator IDs are issued directly by <strong>HS AI Solutions</strong>.
                   </p>
                 </div>
 

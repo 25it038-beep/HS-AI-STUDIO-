@@ -15,7 +15,7 @@ export function BuildingInPublic() {
         <div className="grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
             <Reveal y={16}>
-              <p className="eyebrow text-ink/45">Building in public · Harshan Seliyan B S</p>
+              <p className="eyebrow text-ink/45">Building in public · HS AI Solutions</p>
             </Reveal>
             <Reveal y={24} delay={0.05}>
               <h2 className="display-lg mt-5 text-[clamp(2.2rem,5vw,4rem)]">Still Building.</h2>
@@ -23,15 +23,7 @@ export function BuildingInPublic() {
             <Reveal y={20} delay={0.12}>
               <p className="mt-6 max-w-md text-[16px] leading-relaxed text-ink/55">
                 These applications are part of an ongoing exploration by{" "}
-                <a
-                  href="https://hs-prot-ho2y.vercel.app/#contact"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:text-emerald-600 transition-colors"
-                >
-                  Harshan Seliyan B S
-                </a>{" "}
-                into AI, software engineering, intelligent automation, and real-world problem solving. The studio is
+                <span className="font-medium text-ink">HS AI Solutions</span> into AI, software engineering, intelligent automation, and real-world problem solving. The studio is
                 never finished.
               </p>
             </Reveal>

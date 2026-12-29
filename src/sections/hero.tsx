@@ -91,8 +91,6 @@ export function Hero() {
         >
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-lumina" />
           <span>HS AI Solutions</span>
-          <span className="text-white/20">/</span>
-          <span className="font-mono text-white/70">Harshan Seliyan B S</span>
         </motion.p>
 
         <h1 className="display-xl mt-7 max-w-5xl text-[clamp(2.4rem,8.5vw,7.25rem)]">
@@ -118,15 +116,8 @@ export function Hero() {
           transition={{ duration: 0.9, delay: 0.7, ease }}
         >
           A growing collection of intelligent applications engineered by{" "}
-          <a
-            href="https://hs-prot-ho2y.vercel.app/#contact"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-white transition-colors hover:text-emerald-300 underline decoration-white/30 underline-offset-4"
-          >
-            Harshan Seliyan B S
-          </a>{" "}
-          to <span className="text-white">create</span>,{" "}
+          <span className="font-medium text-white">HS AI Solutions</span> to{" "}
+          <span className="text-white">create</span>,{" "}
           <span className="text-white">communicate</span>,{" "}
           <span className="text-white">protect</span>, and{" "}
           <span className="text-white">unlock human potential</span>.
@@ -179,6 +170,7 @@ export function Hero() {
           transition={{ duration: 1, delay: 1.1 }}
         >
           {[
+            { name: "NEURO Code", c: "#D6B46A" },
             { name: "NEURO", c: "#38bdf8" },
             { name: "Gravity LLM", c: "#10b981" },
             { name: "Galaxy Vision", c: "#c084fc" },
@@ -198,7 +190,7 @@ export function Hero() {
           ))}
           <span className="ml-auto hidden items-center gap-2 text-sm text-white/35 sm:flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            11 systems · 10 live
+            14 systems · 13 live
           </span>
         </motion.div>
       </div>

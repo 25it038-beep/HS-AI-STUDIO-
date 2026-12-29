@@ -209,7 +209,7 @@ export function ContributorFloatingBadge() {
                       rel="noopener noreferrer"
                       className="text-cyan-300 font-medium underline underline-offset-4 hover:text-white transition-colors"
                     >
-                      Harshan Seliyan B S (Portfolio)
+                      HS AI Solutions (Portfolio)
                     </a>{" "}
                     on WhatsApp.
                   </p>
@@ -224,7 +224,7 @@ export function ContributorFloatingBadge() {
                         required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="e.g. Harshan Seliyan B S"
+                        placeholder="e.g. Your full name"
                         className="mt-1.5 w-full rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-white/25 outline-none transition focus:border-cyan-400/60 focus:bg-white/[0.07]"
                       />
                     </div>
@@ -299,7 +299,7 @@ export function ContributorFloatingBadge() {
                         <span>Send Registration to WhatsApp (9629263719)</span>
                       </button>
                       <p className="mt-2 text-center font-mono text-[10.5px] text-white/40">
-                        Direct WhatsApp dispatch to Harshan Seliyan B S (+91 9629263719)
+                        Direct WhatsApp dispatch to HS AI Solutions (+91 9629263719)
                       </p>
                     </div>
                   </form>

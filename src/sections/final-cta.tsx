@@ -60,16 +60,8 @@ export function FinalCta() {
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.15 }}
         >
-          Nine applications. Nine different problems. Engineered by{" "}
-          <a
-            href="https://hs-prot-ho2y.vercel.app/#contact"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-white hover:text-emerald-300 underline decoration-white/30 underline-offset-4 transition-colors"
-          >
-            Harshan Seliyan B S
-          </a>{" "}
-          as one continuous experiment in building useful intelligence.
+          Fourteen applications. Distinct problems. Engineered by{" "}
+          <span className="font-medium text-white">HS AI Solutions</span> as one continuous experiment in building useful intelligence.
         </motion.p>
 
         <motion.div
@@ -108,8 +100,6 @@ export function FinalCta() {
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.35 }}
         >
-          <span className="font-medium text-white/80">Harshan Seliyan B S</span>
-          <span className="h-1 w-1 rounded-full bg-white/20" />
           <a
             href="mailto:harshanseliyan28@gmail.com"
             className="inline-flex items-center gap-1.5 transition-colors hover:text-white"

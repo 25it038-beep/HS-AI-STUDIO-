@@ -23,27 +23,26 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "HS AI Solutions — Building AI That Does More · Harshan Seliyan B S",
-    template: "%s — HS AI Solutions · Harshan Seliyan B S",
+    default: "HS AI Solutions — Building AI That Does More",
+    template: "%s — HS AI Solutions",
   },
   authors: [
     {
-      name: "Harshan Seliyan B S",
+      name: "HS AI Solutions",
       url: "https://www.linkedin.com/in/harshan-seliyan-b-s-5339b4282",
     },
   ],
-  creator: "Harshan Seliyan B S",
-  publisher: "Harshan Seliyan B S",
+  creator: "HS AI Solutions",
+  publisher: "HS AI Solutions",
   description:
-    "A growing collection of intelligent applications built by Harshan Seliyan B S to create, communicate, protect, and unlock human potential. NEURO · Gravity LLM · Galaxy Vision · Electron AI · Pendulum · Lumina · HSBot · Ledger · Phishing Defence · HS CODE · Academia AI.",
+    "A growing collection of intelligent applications built by HS AI Solutions to create, communicate, protect, and unlock human potential. NEURO Code · NEURO · Gravity LLM · Galaxy Vision · Electron AI · Pendulum · Lumina · HSBot · Ledger · Phishing Defence · HS CODE · Academia AI.",
   keywords: [
+    "NEURO Code",
     "NEURO",
     "NEURO by HS AI Solutions",
     "NEURO Desktop AI Assistant",
     "Floating AI Notch Windows",
     "NVIDIA NIM Desktop Assistant",
-    "Harshan Seliyan B S",
-    "Harshan Seliyan",
     "HS AI Solutions",
     "Gravity LLM",
     "Autonomous Local AI Suite",
@@ -69,19 +68,19 @@ export const metadata: Metadata = {
     "AI solutions",
   ],
   openGraph: {
-    title: "HS AI Solutions — Building AI That Does More · Harshan Seliyan B S",
+    title: "HS AI Solutions — Building AI That Does More",
     description:
-      "A growing collection of intelligent applications built by Harshan Seliyan B S to create, communicate, protect, and unlock human potential.",
+      "A growing collection of intelligent applications built by HS AI Solutions to create, communicate, protect, and unlock human potential.",
     url: "https://hs-ai-studio-4i7i-git-main-harshanseliyan28-1638s-projects.vercel.app/",
-    siteName: "HS AI Solutions · Harshan Seliyan B S",
+    siteName: "HS AI Solutions",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "HS AI Solutions — Building AI That Does More · Harshan Seliyan B S",
+    title: "HS AI Solutions — Building AI That Does More",
     description:
-      "A growing collection of intelligent applications built by Harshan Seliyan B S to create, communicate, protect, and unlock human potential.",
+      "A growing collection of intelligent applications built by HS AI Solutions to create, communicate, protect, and unlock human potential.",
   },
 };
 

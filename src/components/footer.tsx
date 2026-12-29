@@ -21,11 +21,8 @@ export function Footer() {
                 HS AI Solutions
               </span>
             </div>
-            <p className="mt-2 text-xs font-mono text-emerald-400">
-              Founded &amp; Engineered by Harshan Seliyan B S
-            </p>
             <p className="mt-3 text-sm leading-relaxed text-muted-dark">
-              Nine systems. Eight live, one in development. One AI-driven ecosystem of real, deployed
+              Fourteen systems. Thirteen live, one in development. One AI-driven ecosystem of real, deployed
               applications.
             </p>
           </div>
@@ -79,9 +76,6 @@ export function Footer() {
             <div>
               <p className="eyebrow text-muted-dark">Connect</p>
               <ul className="mt-4 space-y-2.5 text-sm text-white/70">
-                <li className="font-medium text-white/90">
-                  Harshan Seliyan B S
-                </li>
                 <li>
                   <a
                     className="inline-flex items-center gap-1.5 font-semibold text-emerald-400 transition-colors hover:text-emerald-300"
@@ -126,8 +120,8 @@ export function Footer() {
         <PuzzleCubeTurns />
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/8 pt-6 text-xs text-white/35 sm:flex-row">
-          <p>© {new Date().getFullYear()} HS AI Solutions · <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> — Independent AI product studio.</p>
-          <p className="font-mono">Engineered by <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> · shipped publicly</p>
+          <p>© {new Date().getFullYear()} HS AI Solutions — Independent AI product studio.</p>
+          <p className="font-mono text-emerald-400/90">Founder: <a href="https://hs-prot-ho2y.vercel.app/#contact" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Harshan Seliyan B S</a> · shipped publicly</p>
         </div>
       </div>
     </footer>

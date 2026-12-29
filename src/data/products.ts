@@ -34,12 +34,117 @@ export interface ProductDetail extends Product {
 
 export const products: ProductDetail[] = [
   {
-    id: "neuro",
+    id: "neuro-code",
     number: "00",
+    name: "NEURO Code",
+    tagline: "Autonomous AI Software Engineering · From One Prompt to a Working Product",
+    description:
+      "An autonomous AI software engineering platform developed by HS AI Solutions that researches, plans, builds, executes, tests, and delivers software products inside an isolated Linux virtual machine. From a single prompt, NEURO Code handles requirements, multi-file codebases, real shell execution, verification, and packaged deliverables.",
+    long: "NEURO Code by HS AI Solutions is an autonomous AI software engineering platform built to turn a single prompt into a working product. Operating inside its own isolated Linux virtual machine, NEURO Code follows a structured nine-step engineering workflow: understanding instructions, researching documentation and frameworks, creating a reviewable implementation plan, operating its sandboxed Linux workspace, writing and managing full multi-file codebases, executing real terminal commands, compiling applications and multi-format artifacts, testing and debugging root causes, and delivering a running preview alongside organized downloadable project files. Designed for full-stack software engineering, it coordinates frontend interfaces, backend APIs, database modeling, technical research briefs, and document outputs (PDFs, presentations, spreadsheets, and assets) in one cohesive workflow.",
+    category: "AUTONOMOUS AI SOFTWARE ENGINEERING",
+    url: "https://neurocode-six.vercel.app/",
+    status: "live",
+    collaboratorOnly: false,
+    features: [
+      "Autonomous Development: Breaks complex product requests into sequenced engineering tasks with context-aware multi-file editing and iterative self-correction",
+      "Virtual Machine Control: Isolated Linux environment equipped with real shell access, dependency installation, and live preview server hosting",
+      "Full-Stack Engineering: Builds frontend applications, backend services, RESTful APIs, structured schemas, and production build configurations",
+      "Intelligent Research: Synthesizes online documentation, libraries, frameworks, and stack comparisons into structured technical briefs",
+      "Multi-Format Creation: Generates PDF reports, PowerPoint presentations, spreadsheets, and integrated project assets alongside source code",
+      "Testing and Debugging: Executes TypeScript checks, lint rules, unit tests, and build verification directly inside the VM with root-cause diagnosis",
+      "Nine-Step Engineering Workflow: Transparent progression from requirements.md and implementation-plan.md to verified deliverables and project-bundle.zip",
+    ],
+    technologies: [
+      "Isolated Linux VM",
+      "Full-Stack TypeScript",
+      "React & Express APIs",
+      "Shell & Toolchain Control",
+      "Automated Build & Testing",
+      "Multi-Format Artifact Engine",
+      "Web Platform",
+    ],
+    accent: "#D6B46A",
+    preview: "neuro-code",
+    flow: [
+      {
+        step: "01 · Understand user instructions",
+        detail: "Parses product goals, edge cases, and constraints from plain language into requirements.md.",
+      },
+      {
+        step: "02 · Research requirements",
+        detail: "Reviews framework documentation, APIs, libraries, and design patterns into research-notes.md.",
+      },
+      {
+        step: "03 · Create an implementation plan",
+        detail: "Structures architecture, milestones, data models, and file layout in implementation-plan.md.",
+      },
+      {
+        step: "04 · Operate its Linux virtual machine",
+        detail: "Works inside an isolated Linux sandbox (/workspace/project) equipped with real developer tools.",
+      },
+      {
+        step: "05 · Write and manage project files",
+        detail: "Creates, edits, refactors, and organizes multi-file codebases across frontend, backend, and docs.",
+      },
+      {
+        step: "06 · Execute terminal commands",
+        detail: "Installs packages, runs generators, compiles assets, and reacts directly to stdout, stderr, and exit codes.",
+      },
+      {
+        step: "07 · Build applications",
+        detail: "Compiles production bundles, starts local preview servers, and generates PDF, slide, or spreadsheet artifacts.",
+      },
+      {
+        step: "08 · Test and debug",
+        detail: "Runs type checks, unit tests, and builds, fixing root causes iteratively until verification passes cleanly.",
+      },
+      {
+        step: "09 · Deliver completed projects",
+        detail: "Hands over a running preview and organized downloadable project files (project-bundle.zip).",
+      },
+    ],
+    capabilities: [
+      "End-to-end task decomposition and context-aware multi-file editing",
+      "Isolated Linux virtual machine execution with real shell and port control",
+      "Frontend and backend architecture, API design, and database modeling",
+      "Framework documentation synthesis and structured technical research notes",
+      "Multi-format creation of PDF reports, slide decks, spreadsheets, and assets",
+      "Automated type checking, unit testing, and root-cause build verification",
+      "Live preview server hosting and downloadable project bundle delivery",
+    ],
+    useCases: [
+      {
+        title: "One-prompt full-stack apps",
+        description: "Turn open-ended product ideas into structured React, TypeScript, and Express web applications with verified builds.",
+      },
+      {
+        title: "Sandboxed execution & debugging",
+        description: "Install packages, run commands, inspect real compiler and test output, and resolve errors inside an isolated Linux VM.",
+      },
+      {
+        title: "Technical research & planning",
+        description: "Review library compatibility, architectural trade-offs, and sequenced implementation plans before writing production files.",
+      },
+      {
+        title: "Code & multi-format deliverables",
+        description: "Ship source code, compiled production bundles, PDF reports, presentations, and spreadsheets from a single workflow.",
+      },
+    ],
+    technicalSpecs: [
+      { property: "Application Category", value: "Developer Application · Autonomous AI Engineering" },
+      { property: "Operating Environment", value: "Web, Isolated Linux Virtual Machine" },
+      { property: "Workflow Architecture", value: "Nine-step autonomous engineering pipeline" },
+      { property: "Primary Deliverables", value: "Running preview, source tree, project-bundle.zip, PDFs/slides/sheets" },
+      { property: "Live Deployment", value: "https://neurocode-six.vercel.app/" },
+    ],
+  },
+  {
+    id: "neuro",
+    number: "01",
     name: "NEURO",
     tagline: "Intelligence That Powers Possibility · Floating Desktop AI Assistant & Automation Notch",
     description:
-      "A floating desktop AI assistant and automation notch for Windows 10/11 (x64) built by Harshan Seliyan (HS AI Solutions). Sitting unobtrusively at the top of your screen, NEURO expands on hover or shortcut to deliver NVIDIA NIM and local GGUF reasoning, on-device Whisper & Kokoro voice interaction, CUA desktop and Playwright browser automation, and live system widgets without leaving your workflow.",
+      "A floating desktop AI assistant and automation notch for Windows 10/11 (x64) built by HS AI Solutions. Sitting unobtrusively at the top of your screen, NEURO expands on hover or shortcut to deliver NVIDIA NIM and local GGUF reasoning, on-device Whisper & Kokoro voice interaction, CUA desktop and Playwright browser automation, and live system widgets without leaving your workflow.",
     long: "NEURO by HS AI Solutions (v2.0.0) is an AI-powered desktop productivity and automation environment for Windows (64-bit). Anchored as a compact top-bar floating notch with smooth hover-expand, drag-to-reposition, auto-hide, and global hotkeys (Control+Alt+N to toggle, Control+Alt+V for voice, Control+Alt+X to stop), NEURO bridges natural-language reasoning with real desktop and Chromium/Playwright browser execution. It supports NVIDIA NIM (default model qwen/qwen4-35b-a3b) alongside OpenAI, OpenRouter, DeepSeek, custom OpenAI-compatible endpoints with automatic provider fallback, and optional offline GGUF inference via llama-server.exe. Background workers power local Whisper speech-to-text, Kokoro text-to-speech, wake-word detection ('neuro'), VAD, and barge-in. All API keys are encrypted locally using Windows DPAPI (Electron safeStorage), and an integrated updater verifies releases via SHA-256 checksums with automatic rollback on failure.",
     category: "DESKTOP AI & AUTOMATION NOTCH",
     url: "",
@@ -132,12 +237,12 @@ export const products: ProductDetail[] = [
   },
   {
     id: "july-llm",
-    number: "01",
+    number: "02",
     name: "July LLM",
     tagline: "The Autonomous Multi-Model CLI Tool · Instant One-Liner Windows PowerShell & Linux Launch",
     description:
       "An autonomous, multi-model command-line intelligence tool developed by HS AI Solutions. Engineered for cross-platform freedom on Windows and Linux (including Tails OS), July LLM launches with a single terminal command. It features dynamic model switching between July LLM (general intelligence & agentic coding) and Gravity LLM (deep mathematical proofs & physics) via an intelligent Auto-Router, running 100% in ephemeral physical RAM with zero persistent disk footprint.",
-    long: "July LLM is an enterprise-grade autonomous multi-model CLI tool engineered by Harshan Seliyan B S under HS AI Solutions. Designed for developers, researchers, and systems engineers who demand frictionless terminal AI, July LLM launches instantaneously across both Windows (`irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex`) and Linux & Tails OS (`curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash`). It combines high-throughput native llama.cpp execution with an intelligent Auto-Router that dynamically channels prompts to the optimal model—July LLM for code generation, agentic reasoning, and workflow automation, or Gravity LLM for complex mathematical proofs and physical simulation. Built on an Ephemeral RAM Architecture, July mounts weights directly into volatile system memory and automatically unloads and wipes memory upon session teardown, guaranteeing complete data sovereignty with zero leftover artifacts on disk. Integrated with Clerk Identity & Access Management (supporting Browser Single Sign-On via Google and GitHub) and Windows DPAPI hardware-bound credential encryption, July LLM establishes a new benchmark for secure, instantaneous CLI intelligence across operating systems.",
+    long: "July LLM is an enterprise-grade autonomous multi-model CLI tool engineered by HS AI Solutions. Designed for developers, researchers, and systems engineers who demand frictionless terminal AI, July LLM launches instantaneously across both Windows (`irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex`) and Linux & Tails OS (`curl -fsSL https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.sh | bash`). It combines high-throughput native llama.cpp execution with an intelligent Auto-Router that dynamically channels prompts to the optimal model—July LLM for code generation, agentic reasoning, and workflow automation, or Gravity LLM for complex mathematical proofs and physical simulation. Built on an Ephemeral RAM Architecture, July mounts weights directly into volatile system memory and automatically unloads and wipes memory upon session teardown, guaranteeing complete data sovereignty with zero leftover artifacts on disk. Integrated with Clerk Identity & Access Management (supporting Browser Single Sign-On via Google and GitHub) and Windows DPAPI hardware-bound credential encryption, July LLM establishes a new benchmark for secure, instantaneous CLI intelligence across operating systems.",
     category: "AUTONOMOUS MULTI-MODEL CLI",
     url: "https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1",
     command: "irm https://raw.githubusercontent.com/25it038-beep/julyllm/main/july_distribution/installer/start.ps1 | iex",
@@ -260,13 +365,13 @@ export const products: ProductDetail[] = [
   },
   {
     id: "gravity-llm",
-    number: "02",
+    number: "03",
     name: "Gravity LLM",
     tagline:
       "Private. Blazing Fast. Fully Autonomous. The Next-Generation Local Intelligence Engine with 44 Built-in Tools, Instant GPU Acceleration, and Zero Cloud Dependency.",
     description:
       "An enterprise-grade, standalone local AI workspace developed by HS AI Solutions. Gravity runs 100% locally on your hardware with zero latency, zero cloud dependency, and complete privacy. Powered by a high-performance native GGUF tensor runtime, Gravity delivers visible live reasoning with active letter tracking (▌), dynamic VRAM auto-tuning, an autonomous suite of 44 integrated tools (native PDF/DOCX/XLSX/PPTX publication, sandboxed Python AST execution, DuckDuckGo scraping, offline Whisper voice), and triple-interface freedom across Desktop, Web, and CLI.",
-    long: "Gravity LLM is an enterprise-grade, standalone local AI workspace engineered by Harshan Seliyan B S under HS AI Solutions to eliminate cloud latency, recurring API costs, and corporate data leakage. Running 100% locally on your workstation, Gravity pairs a specialized high-throughput GGUF runtime with dynamic hardware layer offloading (26 to 33 layers on modern RTX GPUs, with intelligent multi-core CPU vector fallback). It features transparent chain-of-thought live reasoning with an active letter-tracking cursor (▌) that automatically collapses upon completion, leaving solutions front-and-center. Beyond standard conversation, Gravity functions as an autonomous multi-step agent equipped with 44 built-in tools: compiling publication-grade PDF, Word, Excel, and PowerPoint decks; executing sandboxed Python scripts with AST syntax verification and recursive self-healing; conducting live web research and scraping via DuckDuckGo without API keys; processing offline Whisper voice input; and handling local SQLite queries and Git repository workflows across three native interfaces: frameless Desktop App, reactive Web UI, and high-speed Rich Terminal CLI.",
+    long: "Gravity LLM is an enterprise-grade, standalone local AI workspace engineered by HS AI Solutions to eliminate cloud latency, recurring API costs, and corporate data leakage. Running 100% locally on your workstation, Gravity pairs a specialized high-throughput GGUF runtime with dynamic hardware layer offloading (26 to 33 layers on modern RTX GPUs, with intelligent multi-core CPU vector fallback). It features transparent chain-of-thought live reasoning with an active letter-tracking cursor (▌) that automatically collapses upon completion, leaving solutions front-and-center. Beyond standard conversation, Gravity functions as an autonomous multi-step agent equipped with 44 built-in tools: compiling publication-grade PDF, Word, Excel, and PowerPoint decks; executing sandboxed Python scripts with AST syntax verification and recursive self-healing; conducting live web research and scraping via DuckDuckGo without API keys; processing offline Whisper voice input; and handling local SQLite queries and Git repository workflows across three native interfaces: frameless Desktop App, reactive Web UI, and high-speed Rich Terminal CLI.",
     category: "AUTONOMOUS LOCAL AI SUITE",
     url: "",
     status: "live",
@@ -398,7 +503,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "domcode-llm",
-    number: "03",
+    number: "04",
     name: "Domcode LLM",
     tagline: "The Self-Contained, Air-Gapped AI Coding Assistant for Windows",
     description:
@@ -499,7 +604,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "galaxy-vision",
-    number: "04",
+    number: "05",
     name: "Galaxy Vision",
     tagline: "The AI that understands what it sees — and what you mean.",
     description:
@@ -600,12 +705,12 @@ export const products: ProductDetail[] = [
   },
   {
     id: "electron",
-    number: "05",
+    number: "06",
     name: "Electron AI",
     tagline: "Proprietary Offline AI Model & Real-Time Web Search",
     description:
       "A lightweight, standalone AI model developed and fully owned by HS AI Solutions. Runs completely offline without network on any laptop with 4GB RAM — with zero Ollama setup — and performs universal real-time web search.",
-    long: "Electron AI is a proprietary AI model designed, developed, and fully owned by Harshan Seliyan B S under HS AI Solutions. Tuned with Knowledge Distillation and packaged into an ultra-optimized standalone engine, Electron runs 100% offline without any network connection on standard laptops with as little as 4GB of RAM — requiring no Ollama installation or complex environment setup. When connected to the internet, its integrated search bridge automatically performs real-time DuckDuckGo web searches across any interface. After downloading the ZIP file, simply extract it and click Start-Electron.bat to launch your private AI workspace.",
+    long: "Electron AI is a proprietary AI model designed, developed, and fully owned by HS AI Solutions. Tuned with Knowledge Distillation and packaged into an ultra-optimized standalone engine, Electron runs 100% offline without any network connection on standard laptops with as little as 4GB of RAM — requiring no Ollama installation or complex environment setup. When connected to the internet, its integrated search bridge automatically performs real-time DuckDuckGo web searches across any interface. After downloading the ZIP file, simply extract it and click Start-Electron.bat to launch your private AI workspace.",
     category: "OWN AI MODEL",
     url: "",
     status: "live",
@@ -653,7 +758,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "pendulum",
-    number: "06",
+    number: "07",
     name: "Pendulum",
     tagline: "Automated Private Browser",
     description:
@@ -707,7 +812,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "lumina",
-    number: "07",
+    number: "08",
     name: "Lumina",
     tagline: "AI Presentation Generator",
     description:
@@ -761,7 +866,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "hsbot",
-    number: "08",
+    number: "09",
     name: "HSBot",
     tagline: "Multi-Model AI Chatbot",
     description:
@@ -813,7 +918,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "ledger",
-    number: "09",
+    number: "10",
     name: "Ledger",
     tagline: "AI Digital Identity & Career Intelligence",
     description:
@@ -875,7 +980,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "phishing-defence",
-    number: "10",
+    number: "11",
     name: "Phishing Defence",
     tagline: "AI Phishing & Malicious Link Protection",
     description:
@@ -927,7 +1032,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "hs-code",
-    number: "11",
+    number: "12",
     name: "HS CODE",
     tagline: "AI Code Companion · Windows Desktop",
     description:
@@ -974,7 +1079,7 @@ export const products: ProductDetail[] = [
   },
   {
     id: "academia",
-    number: "12",
+    number: "13",
     name: "Academia AI",
     tagline: "Personal AI Learning Operating System",
     description:
